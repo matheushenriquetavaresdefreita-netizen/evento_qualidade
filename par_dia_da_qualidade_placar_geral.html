@@ -1,2937 +1,1897 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Paródia da Qualidade - Placar Geral</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <style>
-        :root {
-            --bg-deep: #030b24;
-            --bg-mid: #08205c;
-            --bg-bright: #1648b8;
-            --gold-1: #fff3a1;
-            --gold-2: #fbbf24;
-            --gold-3: #d97706;
-            --gold-4: #78350f;
-            --silver-1: #f8fafc;
-            --silver-2: #cbd5e1;
-            --silver-3: #64748b;
-            --silver-4: #1e293b;
-            --bronze-1: #ffedd5;
-            --bronze-2: #fb923c;
-            --bronze-3: #c2410c;
-            --bronze-4: #431407;
-            --ink: #0f172a;
-            --muted: #475569;
-            --surface: #ffffff;
-            --surface-soft: #f8fafc;
-            --border: #e2e8f0;
-            --ok: #10b981;
-            --warn: #f59e0b;
-            --danger: #ef4444;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html, body {
-            margin: 0;
-            padding: 0;
-            min-height: 100%;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: radial-gradient(circle at 50% 18%, var(--bg-bright) 0%, var(--bg-mid) 48%, var(--bg-deep) 100%);
-            color: #ffffff;
-            overflow-x: hidden;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .app-shell {
-            position: relative;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            z-index: 1;
-        }
-
-        /* ==================== CENÁRIO DE PALCO / BROADWAY ==================== */
-        .stage-backdrop {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-        }
-
-        .stage-beams {
-            position: absolute;
-            top: -35%;
-            left: 50%;
-            width: 190vmax;
-            height: 190vmax;
-            transform: translateX(-50%);
-            background: repeating-conic-gradient(
-                from 0deg,
-                rgba(251, 191, 36, 0.11) 0deg 8deg,
-                rgba(56, 189, 248, 0.08) 8deg 16deg,
-                transparent 16deg 28deg
-            );
-            animation: spinBeams 42s linear infinite;
-            opacity: 0.85;
-        }
-
-        @keyframes spinBeams {
-            from { transform: translateX(-50%) rotate(0deg); }
-            to { transform: translateX(-50%) rotate(360deg); }
-        }
-
-        .spotlight {
-            position: absolute;
-            top: -40px;
-            width: 240px;
-            height: 460px;
-            filter: blur(8px);
-            transform-origin: top center;
-            opacity: 0.42;
-        }
-
-        .spotlight-left {
-            left: 8%;
-            background: linear-gradient(180deg, rgba(254, 240, 138, 0.72) 0%, rgba(251, 191, 36, 0.14) 65%, transparent 100%);
-            clip-path: polygon(38% 0%, 62% 0%, 96% 100%, 4% 100%);
-            animation: swayLeft 5.5s ease-in-out infinite alternate;
-        }
-
-        .spotlight-right {
-            right: 8%;
-            background: linear-gradient(180deg, rgba(125, 211, 252, 0.72) 0%, rgba(56, 189, 248, 0.14) 65%, transparent 100%);
-            clip-path: polygon(38% 0%, 62% 0%, 96% 100%, 4% 100%);
-            animation: swayRight 6.2s ease-in-out infinite alternate;
-        }
-
-        @keyframes swayLeft {
-            0% { transform: rotate(-16deg); }
-            100% { transform: rotate(10deg); }
-        }
-
-        @keyframes swayRight {
-            0% { transform: rotate(16deg); }
-            100% { transform: rotate(-10deg); }
-        }
-
-        #confettiCanvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 40;
-        }
-
-        .crowd-silhouette {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 34px;
-            background:
-                radial-gradient(circle at 4% 100%, #020617 22px, transparent 23px),
-                radial-gradient(circle at 11% 100%, #020617 28px, transparent 29px),
-                radial-gradient(circle at 19% 100%, #020617 20px, transparent 21px),
-                radial-gradient(circle at 27% 100%, #020617 26px, transparent 27px),
-                radial-gradient(circle at 36% 100%, #020617 23px, transparent 24px),
-                radial-gradient(circle at 45% 100%, #020617 29px, transparent 30px),
-                radial-gradient(circle at 54% 100%, #020617 22px, transparent 23px),
-                radial-gradient(circle at 63% 100%, #020617 27px, transparent 28px),
-                radial-gradient(circle at 72% 100%, #020617 21px, transparent 22px),
-                radial-gradient(circle at 81% 100%, #020617 28px, transparent 29px),
-                radial-gradient(circle at 90% 100%, #020617 24px, transparent 25px),
-                radial-gradient(circle at 96% 100%, #020617 26px, transparent 27px);
-            pointer-events: none;
-            z-index: 15;
-        }
-
-        /* ==================== TOPBAR ==================== */
-        .topbar {
-            position: relative;
-            z-index: 30;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 12px 20px;
-            background: rgba(2, 8, 28, 0.78);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(147, 197, 253, 0.24);
-        }
-
-        .topbar-left, .topbar-right {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(15, 23, 42, 0.9);
-            border: 1px solid rgba(96, 165, 250, 0.4);
-            border-radius: 999px;
-            padding: 6px 14px;
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: 0.03em;
-            color: #e2e8f0;
-        }
-
-        .live-dot {
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            background: #34d399;
-            box-shadow: 0 0 10px #34d399;
-            animation: pulseDot 1.6s infinite;
-        }
-
-        @keyframes pulseDot {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.35); opacity: 0.65; }
-        }
-
-        .room-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(251, 191, 36, 0.14);
-            border: 1px solid rgba(251, 191, 36, 0.45);
-            color: #fde68a;
-            border-radius: 999px;
-            padding: 5px 12px;
-            font-size: 11px;
-            font-weight: 800;
-        }
-
-        .nav-tabs {
-            display: inline-flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 4px;
-            background: rgba(2, 6, 23, 0.9);
-            border: 1px solid rgba(251, 191, 36, 0.45);
-            border-radius: 999px;
-            padding: 4px;
-        }
-
-        .nav-tab-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            border: none;
-            background: transparent;
-            color: #cbd5e1;
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 800;
-            padding: 7px 14px;
-            border-radius: 999px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .nav-tab-btn:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.08);
-        }
-
-        .nav-tab-btn.active {
-            background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
-            color: #0f172a;
-            box-shadow: 0 2px 12px rgba(251, 191, 36, 0.45);
-        }
-
-        .pill-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            border-radius: 999px;
-            padding: 7px 14px;
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: transform 0.15s ease, filter 0.15s ease, background 0.15s ease;
-        }
-
-        .pill-btn:hover {
-            transform: translateY(-1px) scale(1.02);
-        }
-
-        .pill-btn-ghost {
-            background: rgba(15, 23, 42, 0.85);
-            color: #fde68a;
-            border: 1px solid rgba(251, 191, 36, 0.45);
-        }
-
-        .pill-btn-gold {
-            background: linear-gradient(135deg, #fef08a 0%, #f59e0b 55%, #d97706 100%);
-            color: #0f172a;
-            border: 2px solid #fef9c3;
-            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.45);
-        }
-
-        .pill-btn-emerald {
-            background: linear-gradient(135deg, #6ee7b7 0%, #10b981 100%);
-            color: #022c22;
-            border: 2px solid #d1fae5;
-            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
-        }
-
-        /* ==================== MODO JURADO ISOLADO ==================== */
-        .judge-isolated-wrap {
-            position: relative;
-            z-index: 20;
-            width: 100%;
-            max-width: 1180px;
-            margin: 20px auto 46px;
-            padding: 0 16px;
-        }
-
-        .judge-sheet-card {
-            background: rgba(255, 255, 255, 0.97);
-            color: var(--ink);
-            border-radius: 26px;
-            border: 4px solid var(--gold-2);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 35px rgba(251, 191, 36, 0.25);
-            overflow: hidden;
-        }
-
-        .judge-sheet-header {
-            background: linear-gradient(120deg, #041338 0%, #0b2972 52%, #1d4ed8 100%);
-            color: #ffffff;
-            padding: 22px 26px;
-            border-bottom: 4px solid var(--gold-2);
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-        }
-
-        .judge-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(251, 191, 36, 0.2);
-            border: 1px solid rgba(253, 224, 71, 0.5);
-            color: #fde047;
-            font-size: 11px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            padding: 4px 12px;
-            border-radius: 999px;
-            margin-bottom: 6px;
-        }
-
-        .judge-sheet-title {
-            margin: 0;
-            font-family: 'Fredoka', 'Inter', sans-serif;
-            font-size: clamp(24px, 3.4vw, 34px);
-            font-weight: 700;
-            line-height: 1.15;
-        }
-
-        .judge-sheet-sub {
-            margin: 5px 0 0;
-            font-size: 13px;
-            color: #bfdbfe;
-        }
-
-        .judge-header-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .judge-status-box {
-            background: rgba(2, 6, 23, 0.65);
-            border: 1px solid rgba(147, 197, 253, 0.35);
-            border-radius: 16px;
-            padding: 10px 16px;
-            text-align: center;
-            min-width: 145px;
-        }
-
-        .judge-status-label {
-            display: block;
-            font-size: 10px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #93c5fd;
-        }
-
-        .judge-status-value {
-            font-size: 17px;
-            font-weight: 900;
-            color: #fde047;
-        }
-
-        .btn-launch-all {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: linear-gradient(135deg, #fde047 0%, #f59e0b 60%, #ea580c 100%);
-            color: #0f172a;
-            border: 2px solid #fef9c3;
-            border-radius: 16px;
-            padding: 12px 20px;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 900;
-            cursor: pointer;
-            box-shadow: 0 8px 22px rgba(245, 158, 11, 0.45);
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .btn-launch-all:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 26px rgba(245, 158, 11, 0.6);
-        }
-
-        .judge-teams-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-            gap: 20px;
-            padding: 24px;
-        }
-
-        .team-eval-card {
-            background: #ffffff;
-            border: 2px solid #cbd5e1;
-            border-radius: 22px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
-            transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .team-eval-card.is-submitted {
-            border-color: #10b981;
-            box-shadow: 0 12px 28px rgba(16, 185, 129, 0.16);
-        }
-
-        .team-eval-card.is-dirty {
-            border-color: #f59e0b;
-        }
-
-        .team-eval-header {
-            padding: 14px 18px;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .team-header-grad-0 { background: linear-gradient(120deg, #1d4ed8, #4338ca); }
-        .team-header-grad-1 { background: linear-gradient(120deg, #4338ca, #7e22ce); }
-        .team-header-grad-2 { background: linear-gradient(120deg, #0369a1, #1d4ed8); }
-
-        .team-eval-kicker {
-            display: block;
-            font-size: 10px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.07em;
-            color: #dbeafe;
-        }
-
-        .team-eval-name {
-            margin: 2px 0 0;
-            font-size: 19px;
-            font-weight: 900;
-        }
-
-        .badge-status {
-            font-size: 11px;
-            font-weight: 900;
-            padding: 5px 11px;
-            border-radius: 999px;
-            white-space: nowrap;
-        }
-
-        .badge-pending {
-            background: rgba(254, 243, 199, 0.22);
-            color: #fef08a;
-            border: 1px solid rgba(254, 240, 138, 0.55);
-        }
-
-        .badge-computed {
-            background: #34d399;
-            color: #022c22;
-        }
-
-        .badge-modified {
-            background: #fde047;
-            color: #451a03;
-        }
-
-        .team-criteria-list {
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .criterion-row {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 10px 12px;
-        }
-
-        .criterion-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 8px;
-        }
-
-        .criterion-title {
-            font-size: 13px;
-            font-weight: 800;
-            color: #0f172a;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .criterion-desc {
-            display: block;
-            font-size: 11px;
-            color: #64748b;
-            margin-top: 2px;
-        }
-
-        .criterion-input-group {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-shrink: 0;
-        }
-
-        .score-num-input {
-            width: 64px;
-            padding: 6px 8px;
-            border: 2px solid #93c5fd;
-            border-radius: 10px;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 900;
-            color: #0f172a;
-            text-align: right;
-            background: #ffffff;
-            outline: none;
-        }
-
-        .score-num-input:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
-        }
-
-        .score-max-label {
-            font-size: 12px;
-            font-weight: 700;
-            color: #64748b;
-        }
-
-        .score-slider {
-            width: 100%;
-            accent-color: #2563eb;
-            cursor: pointer;
-            height: 8px;
-        }
-
-        .team-eval-footer {
-            background: #f1f5f9;
-            border-top: 1px solid #e2e8f0;
-            padding: 14px 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .subtotal-line {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-        }
-
-        .subtotal-label {
-            font-size: 12px;
-            font-weight: 800;
-            text-transform: uppercase;
-            color: #475569;
-        }
-
-        .subtotal-val {
-            font-size: 22px;
-            font-weight: 900;
-            color: #0b2972;
-        }
-
-        .subtotal-cap {
-            font-size: 12px;
-            font-weight: 700;
-            color: #64748b;
-        }
-
-        .btn-launch-team {
-            width: 100%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 12px 16px;
-            border: none;
-            border-radius: 14px;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 900;
-            cursor: pointer;
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            color: #ffffff;
-            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
-            transition: transform 0.15s ease, filter 0.15s ease, background 0.2s ease;
-        }
-
-        .btn-launch-team:hover {
-            filter: brightness(1.07);
-            transform: translateY(-1px);
-        }
-
-        .btn-launch-team.launched-state {
-            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-            color: #ffffff;
-            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
-        }
-
-        .computed-toast-banner {
-            font-size: 12px;
-            font-weight: 800;
-            text-align: center;
-            min-height: 18px;
-            color: #047857;
-        }
-
-        .judge-footer-bar {
-            background: #0f172a;
-            color: #e2e8f0;
-            padding: 14px 24px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            font-size: 12px;
-        }
-
-        /* ==================== MODO ADMINISTRADOR ==================== */
-        .admin-container {
-            position: relative;
-            z-index: 20;
-            width: 100%;
-            max-width: 1280px;
-            margin: 16px auto 46px;
-            padding: 0 16px;
-        }
-
-        .admin-panel-card {
-            background: rgba(255, 255, 255, 0.97);
-            color: var(--ink);
-            border-radius: 26px;
-            border: 4px solid var(--gold-2);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-            overflow: hidden;
-        }
-
-        .admin-panel-head {
-            background: linear-gradient(120deg, #041338 0%, #0b2972 60%, #1e3a8a 100%);
-            color: #ffffff;
-            padding: 20px 26px;
-            border-bottom: 4px solid var(--gold-2);
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-        }
-
-        .admin-panel-body {
-            padding: 22px 26px;
-            display: flex;
-            flex-direction: column;
-            gap: 22px;
-        }
-
-        .admin-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            border-radius: 16px;
-            padding: 12px 16px;
-            font-size: 13px;
-        }
-
-        .judge-progress-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 14px;
-        }
-
-        .judge-status-card {
-            background: #f8fafc;
-            border: 2px solid #e2e8f0;
-            border-radius: 18px;
-            padding: 14px 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .judge-status-card.done {
-            border-color: #10b981;
-            background: #ecfdf5;
-        }
-
-        .table-scroll {
-            width: 100%;
-            overflow-x: auto;
-            border: 1px solid #cbd5e1;
-            border-radius: 18px;
-            background: #ffffff;
-        }
-
-        table.matrix-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-            min-width: 820px;
-        }
-
-        table.matrix-table th {
-            background: #0b2972;
-            color: #ffffff;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            padding: 12px 10px;
-            text-align: center;
-            border-right: 1px solid rgba(255, 255, 255, 0.12);
-        }
-
-        table.matrix-table th:first-child,
-        table.matrix-table th:nth-child(2) {
-            text-align: left;
-        }
-
-        table.matrix-table td {
-            padding: 10px 10px;
-            border-bottom: 1px solid #e2e8f0;
-            border-right: 1px solid #f1f5f9;
-            text-align: center;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        table.matrix-table td:first-child,
-        table.matrix-table td:nth-child(2) {
-            text-align: left;
-        }
-
-        table.matrix-table tr:hover td {
-            background: #eff6ff;
-        }
-
-        .manage-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 22px;
-        }
-
-        .manage-box {
-            background: #f8fafc;
-            border: 2px solid #e2e8f0;
-            border-radius: 20px;
-            padding: 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .manage-item-row {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 14px;
-            padding: 10px 12px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .inline-input {
-            border: 1.5px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 7px 10px;
-            font-family: inherit;
-            font-size: 13px;
-            font-weight: 700;
-            color: #0f172a;
-            background: #ffffff;
-        }
-
-        .inline-input:focus {
-            outline: none;
-            border-color: #2563eb;
-        }
-
-        .btn-sm {
-            border: none;
-            border-radius: 10px;
-            padding: 7px 11px;
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            transition: filter 0.15s ease, transform 0.12s ease;
-        }
-
-        .btn-sm:hover {
-            filter: brightness(0.96);
-            transform: translateY(-1px);
-        }
-
-        .btn-sm-blue { background: #2563eb; color: #ffffff; }
-        .btn-sm-amber { background: #f59e0b; color: #0f172a; }
-        .btn-sm-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-        .btn-sm-green { background: #10b981; color: #ffffff; }
-
-        /* ==================== PALCO & PÓDIO BROADWAY ==================== */
-        .stage-main {
-            position: relative;
-            z-index: 20;
-            width: 100%;
-            max-width: 1260px;
-            margin: 8px auto 44px;
-            padding: 0 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .stage-top-row {
-            width: 100%;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 20px;
-        }
-
-        .marquee-sign {
-            position: relative;
-            background: linear-gradient(180deg, #172554 0%, #091336 100%);
-            border: 5px solid var(--gold-2);
-            border-radius: 28px;
-            padding: 16px 28px;
-            box-shadow:
-                0 0 0 4px #9a3412,
-                0 0 38px rgba(251, 191, 36, 0.65),
-                inset 0 0 22px rgba(0, 0, 0, 0.7);
-            text-align: center;
-            max-width: 640px;
-            width: 100%;
-        }
-
-        .marquee-crown {
-            font-size: 32px;
-            line-height: 1;
-            margin-bottom: 2px;
-            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
-        }
-
-        .bulbs-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 6px;
-            padding: 2px 6px;
-        }
-
-        .bulb {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #fef08a;
-            box-shadow: 0 0 10px #fde047, 0 0 18px #f59e0b;
-            animation: blinkBulb 1.1s infinite alternate;
-        }
-
-        .bulb:nth-child(even) {
-            animation-delay: 0.55s;
-            background: #fed7aa;
-        }
-
-        @keyframes blinkBulb {
-            0% { opacity: 0.35; transform: scale(0.85); }
-            100% { opacity: 1; transform: scale(1.12); }
-        }
-
-        .marquee-kicker {
-            margin: 4px 0 0;
-            font-family: 'Fredoka', 'Inter', sans-serif;
-            font-size: clamp(20px, 3vw, 32px);
-            font-weight: 700;
-            color: #ffffff;
-            text-shadow: 0 3px 0 #1e3a8a, 0 6px 14px rgba(0, 0, 0, 0.65);
-            letter-spacing: 0.03em;
-        }
-
-        .marquee-main-title {
-            margin: 0;
-            font-family: 'Fredoka', 'Inter', sans-serif;
-            font-size: clamp(32px, 5vw, 54px);
-            font-weight: 700;
-            line-height: 1.02;
-            background: linear-gradient(180deg, #fef9c3 0%, #facc15 48%, #d97706 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 4px 0 #78350f) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.7));
-            text-transform: uppercase;
-        }
-
-        .marquee-sub-pill {
-            display: inline-block;
-            margin-top: 8px;
-            background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
-            border: 2px solid var(--gold-2);
-            border-radius: 999px;
-            padding: 4px 20px;
-            font-family: 'Fredoka', 'Inter', sans-serif;
-            font-size: clamp(14px, 2vw, 20px);
-            font-weight: 700;
-            color: #fef08a;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-
-        .slogan-badge {
-            background: rgba(15, 23, 42, 0.72);
-            border: 2px solid rgba(251, 191, 36, 0.55);
-            border-radius: 22px;
-            padding: 12px 18px;
-            text-align: center;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-        }
-
-        .slogan-script {
-            font-family: 'Fredoka', cursive, sans-serif;
-            font-size: clamp(18px, 2.4vw, 26px);
-            font-weight: 700;
-            color: #ffffff;
-            text-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
-        }
-
-        .slogan-underline {
-            height: 4px;
-            width: 85%;
-            margin: 4px auto 0;
-            border-radius: 999px;
-            background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b);
-        }
-
-        .arena-grid {
-            width: 100%;
-            display: grid;
-            grid-template-columns: 180px 1fr 180px;
-            align-items: end;
-            gap: 16px;
-            margin-top: 6px;
-        }
-
-        @media (max-width: 980px) {
-            .arena-grid {
-                grid-template-columns: 1fr;
-                align-items: center;
-            }
-            .character-side {
-                display: none;
-            }
-        }
-
-        .character-side {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-end;
-            padding-bottom: 12px;
-        }
-
-        .mascot-float {
-            animation: mascotBounce 2.8s ease-in-out infinite;
-            filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.55));
-        }
-
-        @keyframes mascotBounce {
-            0%, 100% { transform: translateY(0px) rotate(-2deg); }
-            50% { transform: translateY(-10px) rotate(2deg); }
-        }
-
-        .trophy-glow {
-            animation: trophyPulse 3s ease-in-out infinite;
-            filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.75));
-        }
-
-        @keyframes trophyPulse {
-            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.65)); }
-            50% { transform: scale(1.04); filter: drop-shadow(0 0 34px rgba(254, 240, 138, 0.95)); }
-        }
-
-        .podium-three-cols {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            align-items: end;
-            gap: 12px;
-            width: 100%;
-        }
-
-        @media (max-width: 680px) {
-            .podium-three-cols {
-                grid-template-columns: 1fr;
-                gap: 22px;
-            }
-            .podium-slot-1 { order: -1; }
-        }
-
-        .podium-slot {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .medal-circle {
-            position: relative;
-            z-index: 5;
-            margin-bottom: -24px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 700;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-        }
-
-        .medal-1 {
-            width: 86px;
-            height: 86px;
-            font-size: 38px;
-            background: radial-gradient(circle at 30% 25%, #fef9c3 0%, #facc15 55%, #b45309 100%);
-            border: 4px solid #fef08a;
-            color: #451a03;
-        }
-
-        .medal-2 {
-            width: 74px;
-            height: 74px;
-            font-size: 32px;
-            background: radial-gradient(circle at 30% 25%, #ffffff 0%, #cbd5e1 60%, #475569 100%);
-            border: 4px solid #f1f5f9;
-            color: #0f172a;
-        }
-
-        .medal-3 {
-            width: 74px;
-            height: 74px;
-            font-size: 32px;
-            background: radial-gradient(circle at 30% 25%, #ffedd5 0%, #fb923c 58%, #9a3412 100%);
-            border: 4px solid #fed7aa;
-            color: #431407;
-        }
-
-        .podium-block {
-            width: 100%;
-            border-radius: 22px 22px 10px 10px;
-            padding: 34px 14px 18px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            box-shadow: 0 18px 34px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255, 255, 255, 0.45);
-        }
-
-        .podium-block-1 {
-            min-height: 270px;
-            background: linear-gradient(180deg, #fde047 0%, #eab308 42%, #a16207 100%);
-            border: 3px solid #fef08a;
-        }
-
-        .podium-block-2 {
-            min-height: 225px;
-            background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 48%, #475569 100%);
-            border: 3px solid #f8fafc;
-        }
-
-        .podium-block-3 {
-            min-height: 195px;
-            background: linear-gradient(180deg, #fdba74 0%, #ea580c 48%, #7c2d12 100%);
-            border: 3px solid #ffedd5;
-        }
-
-        .team-plate {
-            width: 100%;
-            background: linear-gradient(180deg, #0f172a 0%, #172554 100%);
-            border: 2px solid rgba(253, 224, 71, 0.65);
-            border-radius: 14px;
-            padding: 8px 10px;
-            text-align: center;
-        }
-
-        .plate-role {
-            display: block;
-            font-size: 10px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #fde047;
-        }
-
-        .plate-team-name {
-            margin: 2px 0 0;
-            font-size: clamp(15px, 1.8vw, 20px);
-            font-weight: 900;
-            color: #ffffff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .score-plate {
-            width: 100%;
-            background: #fefce8;
-            border: 2px solid #78350f;
-            border-radius: 14px;
-            padding: 10px 8px;
-            text-align: center;
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.14);
-        }
-
-        .score-main-val {
-            font-family: 'Fredoka', sans-serif;
-            font-size: clamp(22px, 2.7vw, 32px);
-            font-weight: 700;
-            color: #451a03;
-            line-height: 1.1;
-        }
-
-        .score-sub-val {
-            margin-top: 3px;
-            font-size: 11px;
-            font-weight: 800;
-            color: #78350f;
-        }
-
-        .stage-footer-banner {
-            width: 100%;
-            max-width: 820px;
-            background: linear-gradient(90deg, #020617 0%, #172554 50%, #020617 100%);
-            border: 3px solid var(--gold-2);
-            border-radius: 999px;
-            padding: 10px 22px;
-            text-align: center;
-            font-family: 'Fredoka', sans-serif;
-            font-size: clamp(13px, 1.8vw, 18px);
-            font-weight: 700;
-            color: #fef08a;
-            letter-spacing: 0.05em;
-            box-shadow: 0 0 24px rgba(251, 191, 36, 0.35);
-        }
-
-        .animate-podium-pop {
-            animation: podiumPop 0.65s cubic-bezier(0.22, 1.45, 0.36, 1);
-        }
-
-        @keyframes podiumPop {
-            0% { transform: translateY(18px) scale(0.94); }
-            60% { transform: translateY(-6px) scale(1.03); }
-            100% { transform: translateY(0) scale(1); }
-        }
-
-        /* ==================== MODAL REVELAR CAMPEÃ ==================== */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 60;
-            background: rgba(2, 6, 23, 0.88);
-            backdrop-filter: blur(10px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 18px;
-            overflow-y: auto;
-        }
-
-        .champion-card {
-            width: 100%;
-            max-width: 760px;
-            background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 55%, #0f172a 100%);
-            border: 4px solid #fde047;
-            border-radius: 30px;
-            padding: 32px 24px;
-            text-align: center;
-            box-shadow: 0 0 60px rgba(251, 191, 36, 0.55);
-            animation: zoomInCard 0.55s cubic-bezier(0.22, 1.35, 0.36, 1);
-        }
-
-        @keyframes zoomInCard {
-            0% { transform: scale(0.65); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        .champion-name-box {
-            background: rgba(2, 6, 23, 0.85);
-            border: 2px solid rgba(253, 224, 71, 0.75);
-            border-radius: 20px;
-            padding: 18px 16px;
-            margin: 14px 0;
-        }
-
-        .champion-name-text {
-            margin: 0;
-            font-family: 'Fredoka', sans-serif;
-            font-size: clamp(28px, 5vw, 52px);
-            font-weight: 700;
-            color: #fef08a;
-            text-transform: uppercase;
-            word-break: break-word;
-        }
-
-        .champion-score-pill {
-            display: inline-block;
-            background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
-            color: #0f172a;
-            font-family: 'Fredoka', sans-serif;
-            font-size: clamp(22px, 3.5vw, 34px);
-            font-weight: 700;
-            padding: 10px 28px;
-            border-radius: 999px;
-            margin-top: 6px;
-        }
-
-        .breakdown-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 8px;
-            margin-top: 18px;
-        }
-
-        .breakdown-item {
-            background: rgba(2, 6, 23, 0.75);
-            border: 1px solid rgba(253, 224, 71, 0.35);
-            border-radius: 12px;
-            padding: 8px;
-            text-align: center;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Paródia da Qualidade • Placar & Votação Ao Vivo</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-dark: #06132b;
+      --bg-mid: #0a2458;
+      --bg-light: #103b8c;
+      --gold: #ffcc33;
+      --gold-dark: #d99000;
+      --silver: #e2e8f0;
+      --silver-dark: #94a3b8;
+      --bronze: #e09145;
+      --bronze-dark: #9a4d12;
+      --teal: #00d4b2;
+      --navy: #002347;
+      --card-bg: rgba(8, 22, 52, 0.92);
+      --border-glow: rgba(255, 204, 51, 0.45);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 25%, var(--bg-light) 0%, var(--bg-mid) 48%, var(--bg-dark) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ================= STAGE BACKGROUND EFFECTS ================= */
+    .stage-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sunburst {
+      position: absolute;
+      top: 38%;
+      left: 50%;
+      width: 180vmax;
+      height: 180vmax;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(56, 189, 248, 0.08) 0deg 10deg,
+        transparent 10deg 20deg
+      );
+      animation: spinSlow 65s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .spotlight {
+      position: absolute;
+      top: -15%;
+      width: 28vw;
+      height: 135vh;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(56, 189, 248, 0.03) 70%, transparent 100%);
+      clip-path: polygon(45% 0%, 55% 0%, 100% 100%, 0% 100%);
+      transform-origin: 50% 0%;
+      filter: blur(4px);
+    }
+    .spotlight.left { left: 10%; animation: swayLeft 7s ease-in-out infinite alternate; }
+    .spotlight.right { right: 10%; animation: swayRight 8s ease-in-out infinite alternate; }
+
+    @keyframes swayLeft {
+      from { transform: rotate(-18deg); }
+      to { transform: rotate(14deg); }
+    }
+    @keyframes swayRight {
+      from { transform: rotate(18deg); }
+      to { transform: rotate(-14deg); }
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* ================= TOP ADMIN BAR ================= */
+    .admin-topbar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(3, 10, 26, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.4px;
+    }
+
+    .conn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+    .conn-badge.online .conn-dot { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .conn-badge.offline .conn-dot { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ffd84d, #f59e0b);
+      color: #1e1b08;
+      border-color: #fff3b0;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-reveal {
+      background: linear-gradient(135deg, #00d4b2, #0284c7);
+      color: #031525;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(0, 212, 178, 0.45);
+      transition: transform 0.18s;
+    }
+    .btn-reveal:hover { transform: scale(1.04); }
+
+    /* ================= VIEWS CONTAINER ================= */
+    .view-section {
+      position: relative;
+      z-index: 10;
+      display: none;
+      padding: 16px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .view-section.active { display: block; }
+
+    /* ================= BROADWAY MARQUEE HEADER ================= */
+    .marquee-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 4px auto 18px;
+      position: relative;
+    }
+
+    .crown-top {
+      font-size: 2.2rem;
+      filter: drop-shadow(0 4px 10px rgba(255, 204, 51, 0.75));
+      margin-bottom: -10px;
+      z-index: 2;
+    }
+
+    .marquee-board {
+      position: relative;
+      background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+      border: 6px solid #fbbf24;
+      border-radius: 28px;
+      padding: 16px 38px 20px;
+      text-align: center;
+      box-shadow:
+        0 0 0 4px #92400e,
+        0 14px 35px rgba(0, 0, 0, 0.65),
+        inset 0 0 24px rgba(255, 204, 51, 0.45);
+      max-width: 720px;
+      width: 95%;
+    }
+
+    .marquee-bulbs {
+      position: absolute;
+      inset: -5px;
+      border-radius: 26px;
+      border: 4px dotted #fef08a;
+      pointer-events: none;
+      animation: bulbFlash 1.1s steps(2, start) infinite;
+    }
+    @keyframes bulbFlash {
+      0% { opacity: 1; filter: drop-shadow(0 0 6px #fef08a); }
+      50% { opacity: 0.55; filter: none; }
+    }
+
+    .marquee-sub {
+      display: inline-block;
+      background: #0f2964;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: clamp(0.95rem, 2.2vw, 1.35rem);
+      padding: 4px 20px;
+      border-radius: 999px;
+      border: 2px solid #93c5fd;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .marquee-title {
+      font-size: clamp(2rem, 5.2vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde047 45%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 0 #78350f) drop-shadow(0 8px 14px rgba(0,0,0,0.6));
+      text-transform: uppercase;
+    }
+
+    .marquee-ribbon {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, #07193d, #0f3278);
+      border: 3px solid #fbbf24;
+      padding: 5px 24px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: clamp(0.85rem, 1.8vw, 1.1rem);
+      color: #fff;
+      letter-spacing: 1.5px;
+    }
+
+    /* ================= STAGE PODIUM LAYOUT ================= */
+    .stage-arena {
+      display: grid;
+      grid-template-columns: 160px 1fr 160px;
+      align-items: end;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .mascot-box, .trophy-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 16px;
+    }
+
+    .mascot-svg {
+      width: 145px;
+      height: auto;
+      animation: mascotBounce 2.6s ease-in-out infinite;
+      filter: drop-shadow(0 12px 18px rgba(0,0,0,0.55));
+    }
+    @keyframes mascotBounce {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+    }
+
+    .trophy-svg {
+      width: 140px;
+      height: auto;
+      filter: drop-shadow(0 0 22px rgba(255, 204, 51, 0.65));
+      animation: trophyGlow 3s ease-in-out infinite alternate;
+    }
+    @keyframes trophyGlow {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
+    .podium-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.16fr 1fr;
+      align-items: end;
+      gap: 14px;
+    }
+
+    .podium-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .podium-col.bump {
+      animation: podiumPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes podiumPop {
+      0% { transform: scale(0.94) translateY(10px); }
+      55% { transform: scale(1.05) translateY(-8px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .medal-badge {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      font-weight: 900;
+      margin-bottom: -14px;
+      z-index: 3;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.55), inset 0 3px 6px rgba(255,255,255,0.7);
+      border: 4px solid #fff;
+    }
+    .rank-1 .medal-badge {
+      width: 88px;
+      height: 88px;
+      font-size: 2.2rem;
+      background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 70%, #b45309);
+      color: #451a03;
+      border-color: #fef9c3;
+    }
+    .rank-2 .medal-badge {
+      background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1 70%, #64748b);
+      color: #0f172a;
+    }
+    .rank-3 .medal-badge {
+      background: radial-gradient(circle at 30% 30%, #fed7aa, #d97706 70%, #7c2d12);
+      color: #fff7ed;
+    }
+
+    .pedestal-body {
+      width: 100%;
+      border-radius: 18px 18px 8px 8px;
+      padding: 24px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.5);
+      border: 3px solid rgba(255,255,255,0.45);
+    }
+
+    .rank-1 .pedestal-body {
+      min-height: 255px;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #b45309 100%);
+      border-color: #fef08a;
+    }
+    .rank-2 .pedestal-body {
+      min-height: 205px;
+      background: linear-gradient(180deg, #f1f5f9 0%, #94a3b8 55%, #475569 100%);
+    }
+    .rank-3 .pedestal-body {
+      min-height: 175px;
+      background: linear-gradient(180deg, #fdba74 0%, #c2410c 60%, #7c2d12 100%);
+    }
+
+    .team-name-plate {
+      width: 100%;
+      background: #06183d;
+      color: #ffffff;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: clamp(0.95rem, 1.6vw, 1.25rem);
+      letter-spacing: 0.5px;
+      border: 2px solid rgba(255,255,255,0.28);
+      text-transform: uppercase;
+      word-break: break-word;
+    }
+
+    .score-screen {
+      width: 100%;
+      margin-top: 12px;
+      background: #fefce8;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.25);
+      border: 3px solid rgba(15, 23, 42, 0.25);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-value {
+      font-size: clamp(1.8rem, 3.3vw, 2.8rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: #07193d;
+    }
+    .rank-1 .score-value { font-size: clamp(2.1rem, 3.8vw, 3.3rem); color: #92400e; }
+
+    .score-unit {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .score-meta {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #0284c7;
+      margin-top: 5px;
+    }
+
+    .stage-footer-banner {
+      margin: 18px auto 6px;
+      max-width: 780px;
+      background: linear-gradient(90deg, #04122e, #0c2d6b, #04122e);
+      border: 3px solid #fbbf24;
+      border-radius: 999px;
+      padding: 10px 24px;
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(0.9rem, 1.7vw, 1.15rem);
+      color: #fde047;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.5);
+    }
+
+    /* ================= ADMIN & JUDGE CARDS ================= */
+    .panel-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .panel-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .input-ctrl {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(3, 12, 30, 0.85);
+      color: #fff;
+      font-size: 0.95rem;
+    }
+    .input-ctrl:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0, 212, 178, 0.2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--teal); color: #022c22; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-gold { background: linear-gradient(135deg, #fde047, #f59e0b); color: #1c1917; }
+    .btn-secondary { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    /* ================= TABLES ================= */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    th {
+      background: rgba(0, 35, 71, 0.9);
+      color: #fde047;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:hover td { background: rgba(255,255,255,0.03); }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .status-done { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .status-wait { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    /* ================= JUDGE EXCLUSIVE INTERFACE ================= */
+    .judge-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 44px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .judge-hero {
+      background: linear-gradient(135deg, #002347, #0c357a);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+    }
+
+    .judge-team-card {
+      background: rgba(6, 20, 48, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .judge-team-card.submitted {
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .crit-row {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .crit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .crit-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .crit-max {
+      font-size: 0.78rem;
+      color: var(--teal);
+      font-weight: 800;
+    }
+    .crit-controls {
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      align-items: center;
+      gap: 12px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+      height: 6px;
+      cursor: pointer;
+    }
+    .num-box {
+      width: 78px;
+      padding: 7px 6px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: #030e24;
+      color: #fde047;
+    }
+
+    /* ================= CHAMPION REVEAL OVERLAY ================= */
+    .reveal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at center, rgba(16, 59, 140, 0.97) 0%, rgba(3, 10, 28, 0.99) 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .reveal-overlay.active { display: flex; }
+
+    .reveal-card {
+      max-width: 760px;
+      width: 100%;
+      background: linear-gradient(180deg, #09204d, #041029);
+      border: 5px solid #fbbf24;
+      border-radius: 28px;
+      padding: 36px 24px;
+      box-shadow: 0 0 60px rgba(251, 191, 36, 0.55);
+      animation: zoomReveal 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes zoomReveal {
+      from { transform: scale(0.45); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      background: #0f172a;
+      color: #fff;
+      border-left: 4px solid var(--teal);
+      padding: 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.55);
+      font-weight: 700;
+      font-size: 0.9rem;
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 860px) {
+      .stage-arena { grid-template-columns: 1fr; }
+      .mascot-box, .trophy-box { display: none; }
+      .podium-grid { gap: 8px; }
+    }
+  </style>
 </head>
 <body>
-    <!-- Cenário fixo de palco Broadway -->
-    <div class="stage-backdrop" aria-hidden="true">
-        <div class="stage-beams"></div>
-        <div class="spotlight spotlight-left"></div>
-        <div class="spotlight spotlight-right"></div>
+  <div class="stage-bg">
+    <div class="sunburst"></div>
+    <div class="spotlight left"></div>
+    <div class="spotlight right"></div>
+  </div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- ==================== ADMIN TOP BAR (HIDDEN IN JUDGE MODE) ==================== -->
+  <header class="admin-topbar" id="adminTopbar">
+    <div class="brand-pill">
+      <span>🎤 PARÓDIA DA QUALIDADE</span>
+      <span class="conn-badge" id="adminConnBadge">
+        <span class="conn-dot"></span>
+        <span id="adminConnText">Conectando Supabase...</span>
+      </span>
+      <span class="conn-badge" id="evalProgressBadge">Avaliações: 0 / 12</span>
     </div>
-    <canvas id="confettiCanvas"></canvas>
-    <div class="crowd-silhouette" aria-hidden="true"></div>
 
-    <div class="app-shell">
-        <!-- ==================== BARRA SUPERIOR ==================== -->
-        <header class="topbar">
-            <div class="topbar-left">
-                <div class="status-pill">
-                    <span class="live-dot"></span>
-                    <span>AVALIAÇÕES COMPUTADAS: <strong id="topProgressBadge" style="color:#fde047;">0 / 0</strong></span>
-                </div>
-                <div class="room-badge" id="roomIndicatorBadge">
-                    <span>🚪 Sala:</span>
-                    <span id="roomNameText">parodia-qualidade</span>
-                </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="viewStage" onclick="switchTab('viewStage')">🏆 Placar Animado</button>
+      <button class="tab-btn" data-tab="viewAudit" onclick="switchTab('viewAudit')">📋 Notas por Jurado</button>
+      <button class="tab-btn" data-tab="viewManage" onclick="switchTab('viewManage')">⚙️ Jurados, Links & Supabase</button>
+    </nav>
+
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-secondary btn-sm" onclick="fetchAllVotes(true)" title="Forçar atualização">🔄 Sincronizar</button>
+      <button class="btn-reveal" onclick="openReveal()">🎉 Revelar Campeã</button>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: ANIMATED SCOREBOARD STAGE ==================== -->
+  <main class="view-section active" id="viewStage">
+    <div class="marquee-wrap">
+      <div class="crown-top">👑</div>
+      <div class="marquee-board">
+        <div class="marquee-bulbs"></div>
+        <div class="marquee-sub">Paródia da</div>
+        <div class="marquee-title">QUALIDADE</div>
+        <div class="marquee-ribbon">★ PLACAR GERAL AO VIVO ★</div>
+      </div>
+    </div>
+
+    <div class="stage-arena">
+      <!-- Mascot SVG -->
+      <div class="mascot-box">
+        <svg class="mascot-svg" viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="90" cy="208" rx="45" ry="9" fill="rgba(0,0,0,0.45)"/>
+          <rect x="64" y="148" width="16" height="42" rx="8" fill="#1e293b"/>
+          <rect x="100" y="148" width="16" height="42" rx="8" fill="#1e293b"/>
+          <rect x="54" y="182" width="30" height="16" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+          <rect x="96" y="182" width="30" height="16" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+          <rect x="52" y="95" width="76" height="62" rx="18" fill="#0284c7" stroke="#0f172a" stroke-width="4"/>
+          <circle cx="90" cy="126" r="18" fill="#ffffff"/>
+          <path d="M81 126 L88 133 L101 119" stroke="#0284c7" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="46" y="22" width="88" height="78" rx="34" fill="#e2e8f0" stroke="#0f172a" stroke-width="4"/>
+          <path d="M48 54 H132" stroke="#64748b" stroke-width="4"/>
+          <rect x="55" y="42" width="32" height="18" rx="4" fill="#0f172a"/>
+          <rect x="93" y="42" width="32" height="18" rx="4" fill="#0f172a"/>
+          <line x1="87" y1="48" x2="93" y2="48" stroke="#0f172a" stroke-width="4"/>
+          <path d="M72 72 Q90 88 108 72 Z" fill="#ef4444" stroke="#0f172a" stroke-width="3"/>
+          <path d="M24 72 Q40 95 54 106" stroke="#fde047" stroke-width="11" stroke-linecap="round" fill="none"/>
+          <circle cx="22" cy="68" r="11" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+          <path d="M126 106 Q142 98 154 84" stroke="#fde047" stroke-width="11" stroke-linecap="round" fill="none"/>
+          <circle cx="158" cy="78" r="12" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+        </svg>
+      </div>
+
+      <!-- 3-Place Podium -->
+      <div class="podium-grid">
+        <!-- 2nd Place (Left) -->
+        <div class="podium-col rank-2" id="podium-2">
+          <div class="medal-badge">2º</div>
+          <div class="pedestal-body">
+            <div class="team-name-plate" id="name-2">Aguardando</div>
+            <div class="score-screen">
+              <div class="score-value" id="pts-2">00,0</div>
+              <div class="score-unit">pontos</div>
+              <div class="score-meta" id="meta-2">0 jurados</div>
             </div>
-
-            <!-- Navegação exclusiva do Modo Administrador (oculta no Modo Jurado) -->
-            <nav id="adminNavTabs" class="nav-tabs" aria-label="Navegação do Administrador">
-                <button type="button" id="tabBtnStage" class="nav-tab-btn active" onclick="switchAdminTab('stage')">
-                    <span>🏆</span>
-                    <span>Placar Animado</span>
-                </button>
-                <button type="button" id="tabBtnMatrix" class="nav-tab-btn" onclick="switchAdminTab('matrix')">
-                    <span>📋</span>
-                    <span>Painel do Admin &amp; Notas por Jurado</span>
-                </button>
-                <button type="button" id="tabBtnManage" class="nav-tab-btn" onclick="switchAdminTab('manage')">
-                    <span>👥</span>
-                    <span>Jurados, Equipes &amp; Links</span>
-                </button>
-            </nav>
-
-            <!-- Ações direitas (adaptadas ao Modo Jurado vs Modo Administrador) -->
-            <div class="topbar-right" id="adminTopActions">
-                <button type="button" class="pill-btn pill-btn-ghost" onclick="openJudgePreviewWindow()">
-                    <span>🔗</span>
-                    <span>Abrir Link de Jurado</span>
-                </button>
-                <button type="button" id="btnSoundToggle" class="pill-btn pill-btn-ghost" onclick="toggleSound()">
-                    <span id="soundIcon">🔊</span>
-                    <span>Som</span>
-                </button>
-                <button type="button" class="pill-btn pill-btn-gold" onclick="openChampionReveal()">
-                    <span>🎉</span>
-                    <span>Revelar Grande Campeã</span>
-                </button>
-            </div>
-
-            <div class="topbar-right hidden" id="judgeTopActions">
-                <button type="button" id="btnJudgeSoundToggle" class="pill-btn pill-btn-ghost" onclick="toggleSound()">
-                    <span id="judgeSoundIcon">🔊</span>
-                    <span>Som</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- ==================== MODO JURADO ISOLADO (?jurado=<id>) ==================== -->
-        <section id="judgeIsolatedView" class="judge-isolated-wrap hidden" aria-label="Ficha de Votação do Jurado">
-            <div class="judge-sheet-card">
-                <div class="judge-sheet-header">
-                    <div>
-                        <div class="judge-tag">
-                            <span>🎤</span>
-                            <span>Paródia da Qualidade • Votação Oficial do Jurado</span>
-                        </div>
-                        <h1 class="judge-sheet-title" id="isolatedJudgeTitle">Jurado</h1>
-                        <p class="judge-sheet-sub">
-                            Preencha os <strong>5 critérios oficiais</strong> (máximo de <strong>100 pontos</strong> por equipe) e clique em <strong>Lançar Nota</strong> para computar em tempo real no placar central.
-                        </p>
-                    </div>
-
-                    <div class="judge-header-actions">
-                        <div class="judge-status-box">
-                            <span class="judge-status-label">Suas Avaliações</span>
-                            <span class="judge-status-value" id="isolatedJudgeCount">0 de 3 enviadas</span>
-                        </div>
-                        <button type="button" class="btn-launch-all" onclick="launchAllJudgeScores()">
-                            <span>⚡</span>
-                            <span>Lançar Todas as Notas</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div id="isolatedTeamsGrid" class="judge-teams-grid"></div>
-
-                <div class="judge-footer-bar">
-                    <span id="isolatedSyncFeedback">● Conectado em tempo real à sala central.</span>
-                    <span>Critérios: Criatividade (25) • Tema (25) • Participação (20) • Apresentação (20) • Animação (10)</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== MODO ADMINISTRADOR: ABA 1 - PLACAR ANIMADO ==================== -->
-        <main id="adminStageView" class="stage-main" aria-label="Placar Animado do Palco">
-            <div class="stage-top-row">
-                <div class="marquee-sign">
-                    <div class="marquee-crown" aria-hidden="true">👑</div>
-                    <div class="bulbs-row" id="bulbsTop" aria-hidden="true"></div>
-                    <p class="marquee-kicker">PARÓDIA DA</p>
-                    <h1 class="marquee-main-title">QUALIDADE</h1>
-                    <div class="marquee-sub-pill">PLACAR GERAL</div>
-                    <div class="bulbs-row" id="bulbsBottom" aria-hidden="true" style="margin-top:8px;"></div>
-                </div>
-
-                <div class="slogan-badge">
-                    <div class="slogan-script">Qualidade<br />também se canta!</div>
-                    <div class="slogan-underline"></div>
-                </div>
-            </div>
-
-            <div class="arena-grid">
-                <!-- Mascote Microfone SVG -->
-                <div class="character-side" aria-hidden="true">
-                    <svg class="mascot-float" width="164" height="220" viewBox="0 0 170 230" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <ellipse cx="85" cy="214" rx="44" ry="10" fill="rgba(2,6,23,0.45)" />
-                        <!-- Braço esquerdo levantado -->
-                        <path d="M44 128C22 114 16 86 24 64" stroke="#f59e0b" stroke-width="11" stroke-linecap="round" />
-                        <circle cx="25" cy="58" r="13" fill="#ffffff" stroke="#0f172a" stroke-width="3" />
-                        <!-- Pernas e tênis -->
-                        <path d="M68 164L56 196" stroke="#1e293b" stroke-width="12" stroke-linecap="round" />
-                        <path d="M102 164L116 196" stroke="#1e293b" stroke-width="12" stroke-linecap="round" />
-                        <ellipse cx="52" cy="201" rx="17" ry="8" fill="#1d4ed8" stroke="#0f172a" stroke-width="3" />
-                        <ellipse cx="120" cy="201" rx="17" ry="8" fill="#1d4ed8" stroke="#0f172a" stroke-width="3" />
-                        <!-- Camiseta azul com check -->
-                        <path d="M46 118C46 108 124 108 124 118L116 168H54L46 118Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="3.5" />
-                        <circle cx="85" cy="142" r="15" fill="#ffffff" />
-                        <path d="M78 142L83 147L93 137" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-                        <!-- Cabeça microfone -->
-                        <rect x="44" y="20" width="82" height="94" rx="34" fill="#e2e8f0" stroke="#0f172a" stroke-width="4" />
-                        <path d="M48 48H122" stroke="#475569" stroke-width="2.5" />
-                        <path d="M52 36H118" stroke="#64748b" stroke-width="2" />
-                        <circle cx="66" cy="30" r="2" fill="#334155" />
-                        <circle cx="85" cy="28" r="2" fill="#334155" />
-                        <circle cx="104" cy="30" r="2" fill="#334155" />
-                        <!-- Óculos escuros -->
-                        <rect x="50" y="54" width="32" height="22" rx="6" fill="#0f172a" stroke="#facc15" stroke-width="2.5" />
-                        <rect x="88" y="54" width="32" height="22" rx="6" fill="#0f172a" stroke="#facc15" stroke-width="2.5" />
-                        <path d="M82 63H88" stroke="#facc15" stroke-width="3" />
-                        <!-- Boca sorridente -->
-                        <path d="M68 88C74 103 96 103 102 88Z" fill="#ef4444" stroke="#0f172a" stroke-width="3" />
-                        <!-- Braço direito segurando microfone -->
-                        <path d="M122 126C142 120 148 102 142 86" stroke="#f59e0b" stroke-width="11" stroke-linecap="round" />
-                        <circle cx="141" cy="82" r="11" fill="#ffffff" stroke="#0f172a" stroke-width="3" />
-                        <circle cx="146" cy="66" r="13" fill="#334155" stroke="#0f172a" stroke-width="3" />
-                        <path d="M142 77L134 96" stroke="#0f172a" stroke-width="7" stroke-linecap="round" />
-                    </svg>
-                </div>
-
-                <!-- Pódio 2º - 1º - 3º -->
-                <div class="podium-three-cols">
-                    <!-- 2º Lugar -->
-                    <div id="podiumSlot2" class="podium-slot podium-slot-2">
-                        <div class="medal-circle medal-2">2º</div>
-                        <div class="podium-block podium-block-2">
-                            <div class="team-plate">
-                                <span id="SegundoBadge" class="plate-role">🥈 2º Lugar</span>
-                                <h2 id="SegundoNome" class="plate-team-name">Equipe 2</h2>
-                            </div>
-                            <div class="score-plate">
-                                <div id="SegundoPontos" class="score-main-val">00,0 pontos</div>
-                                <div id="SegundoSub" class="score-sub-val">Aguardando avaliações</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 1º Lugar -->
-                    <div id="podiumSlot1" class="podium-slot podium-slot-1">
-                        <div class="medal-circle medal-1">1º</div>
-                        <div class="podium-block podium-block-1">
-                            <div class="team-plate" style="border-color:#fef08a;">
-                                <span id="PrimeiroBadge" class="plate-role">👑 1º Lugar</span>
-                                <h2 id="PrimeiroNome" class="plate-team-name">Equipe 1</h2>
-                            </div>
-                            <div class="score-plate" style="border-color:#b45309; background:#ffffff;">
-                                <div id="PrimeiroPontos" class="score-main-val" style="font-size:clamp(26px,3.2vw,38px);">00,0 pontos</div>
-                                <div id="PrimeiroSub" class="score-sub-val">Pontuação Geral</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 3º Lugar -->
-                    <div id="podiumSlot3" class="podium-slot podium-slot-3">
-                        <div class="medal-circle medal-3">3º</div>
-                        <div class="podium-block podium-block-3">
-                            <div class="team-plate">
-                                <span id="TerceiroBadge" class="plate-role">🥉 3º Lugar</span>
-                                <h2 id="TerceiroNome" class="plate-team-name">Equipe 3</h2>
-                            </div>
-                            <div class="score-plate">
-                                <div id="TerceiroPontos" class="score-main-val">00,0 pontos</div>
-                                <div id="TerceiroSub" class="score-sub-val">Aguardando avaliações</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Troféu Dourado SVG -->
-                <div class="character-side" aria-hidden="true">
-                    <svg class="trophy-glow" width="156" height="205" viewBox="0 0 160 210" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <ellipse cx="80" cy="196" rx="48" ry="9" fill="rgba(2,6,23,0.45)" />
-                        <rect x="44" y="164" width="72" height="24" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="3" />
-                        <rect x="54" y="148" width="52" height="18" rx="4" fill="#d97706" stroke="#fef08a" stroke-width="2.5" />
-                        <rect x="69" y="114" width="22" height="36" fill="#f59e0b" stroke="#78350f" stroke-width="2.5" />
-                        <!-- Alças -->
-                        <path d="M44 46C20 46 18 86 46 94" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" />
-                        <path d="M116 46C140 46 142 86 114 94" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" />
-                        <!-- Bojo -->
-                        <path d="M42 30H118C118 82 104 116 80 116C56 116 42 82 42 30Z" fill="url(#trophyGrad)" stroke="#78350f" stroke-width="3.5" />
-                        <circle cx="80" cy="70" r="18" fill="#fef9c3" stroke="#b45309" stroke-width="2.5" />
-                        <path d="M72 70L78 76L89 64" stroke="#b45309" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-                        <defs>
-                            <linearGradient id="trophyGrad" x1="42" y1="30" x2="118" y2="116" gradientUnits="userSpaceOnUse">
-                                <stop stop-color="#fef08a" />
-                                <stop offset="0.5" stop-color="#f59e0b" />
-                                <stop offset="1" stop-color="#b45309" />
-                            </linearGradient>
-                        </defs>
-                    </svg>
-                </div>
-            </div>
-
-            <div class="stage-footer-banner">
-                ✨ QUALIDADE TAMBÉM SE CANTA! PARABÉNS ÀS EQUIPES! ✨
-            </div>
-        </main>
-
-        <!-- ==================== MODO ADMINISTRADOR: ABA 2 - PAINEL DO ADMIN & NOTAS POR JURADO ==================== -->
-        <section id="adminMatrixView" class="admin-container hidden" aria-label="Painel do Administrador e Notas por Jurado">
-            <div class="admin-panel-card">
-                <div class="admin-panel-head">
-                    <div>
-                        <div class="judge-tag">
-                            <span>📋</span>
-                            <span>Controle Central • Auditoria de Notas</span>
-                        </div>
-                        <h2 class="judge-sheet-title">Painel do Admin &amp; Notas por Jurado</h2>
-                        <p class="judge-sheet-sub">
-                            Acompanhe em tempo real o envio de cada jurado, cada critério lançado e a pontuação consolidada das equipes.
-                        </p>
-                    </div>
-                    <div class="judge-header-actions">
-                        <button type="button" class="pill-btn pill-btn-gold" onclick="openChampionReveal()">
-                            <span>🎉</span>
-                            <span>Revelar Grande Campeã</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="admin-panel-body">
-                    <div class="admin-toolbar">
-                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:14px;">
-                            <label style="display:inline-flex; align-items:center; gap:8px; font-weight:800; color:#0f172a; cursor:pointer;">
-                                <input type="checkbox" id="adminStrictModeCheckbox" onchange="toggleStrictMode(this.checked)" />
-                                <span>Modo Estrito (exigir que todos os jurados enviem a equipe para pontuar no ranking)</span>
-                            </label>
-                        </div>
-
-                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-                            <button type="button" class="btn-sm btn-sm-blue" onclick="fillSampleVotes()">
-                                <span>✨</span>
-                                <span>Preencher Exemplo</span>
-                            </button>
-                            <button type="button" class="btn-sm btn-sm-red" onclick="resetAllScores()">
-                                <span>🗑️</span>
-                                <span>Zerar Todas as Notas</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Resumo de Status por Jurado -->
-                    <div>
-                        <h3 style="margin:0 0 10px; font-size:15px; font-weight:900; color:#0f172a;">
-                            Status Individual dos Jurados
-                        </h3>
-                        <div id="adminJudgesStatusGrid" class="judge-progress-grid"></div>
-                    </div>
-
-                    <!-- Resumo Consolidado por Equipe -->
-                    <div>
-                        <h3 style="margin:0 0 10px; font-size:15px; font-weight:900; color:#0f172a;">
-                            Médias por Critério e Pontuação Final por Equipe
-                        </h3>
-                        <div class="table-scroll">
-                            <table class="matrix-table">
-                                <thead>
-                                    <tr>
-                                        <th>Posição</th>
-                                        <th>Equipe</th>
-                                        <th>Criatividade (méd./25)</th>
-                                        <th>Relação c/ Tema (méd./25)</th>
-                                        <th>Participação (méd./20)</th>
-                                        <th>Apresentação (méd./20)</th>
-                                        <th>Animação (méd./10)</th>
-                                        <th>Enviados</th>
-                                        <th>Total Final (/100)</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="adminTeamsSummaryBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- Matriz Detalhada Jurado x Equipe x Critérios -->
-                    <div>
-                        <h3 style="margin:0 0 10px; font-size:15px; font-weight:900; color:#0f172a;">
-                            Detalhamento Completo: Nota de Cada Jurado por Equipe e Critério
-                        </h3>
-                        <div class="table-scroll">
-                            <table class="matrix-table">
-                                <thead>
-                                    <tr>
-                                        <th>Jurado</th>
-                                        <th>Equipe</th>
-                                        <th>Criatividade (/25)</th>
-                                        <th>Relação c/ Tema (/25)</th>
-                                        <th>Participação (/20)</th>
-                                        <th>Apresentação (/20)</th>
-                                        <th>Animação (/10)</th>
-                                        <th>Soma (/100)</th>
-                                        <th>Estado</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="adminDetailedMatrixBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== MODO ADMINISTRADOR: ABA 3 - JURADOS, EQUIPES & LINKS ==================== -->
-        <section id="adminManageView" class="admin-container hidden" aria-label="Gerenciar Jurados, Equipes e Links">
-            <div class="admin-panel-card">
-                <div class="admin-panel-head">
-                    <div>
-                        <div class="judge-tag">
-                            <span>👥</span>
-                            <span>Configuração da Competição</span>
-                        </div>
-                        <h2 class="judge-sheet-title">Jurados, Equipes &amp; Links Individuais</h2>
-                        <p class="judge-sheet-sub">
-                            Adicione, renomeie ou exclua jurados e equipes, troque a chave da sala e copie o link exclusivo de cada jurado.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="admin-panel-body">
-                    <!-- Configuração de Sala -->
-                    <div class="admin-toolbar">
-                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-                            <label for="roomCodeInput" style="font-weight:900; color:#0f172a;">Chave da Sala:</label>
-                            <input type="text" id="roomCodeInput" class="inline-input" style="width:210px;" placeholder="parodia-qualidade" />
-                            <button type="button" class="btn-sm btn-sm-blue" onclick="applyRoomChange()">
-                                <span>🔄</span>
-                                <span>Aplicar Sala</span>
-                            </button>
-                        </div>
-                        <span id="roomSwitchFeedback" style="font-size:12px; font-weight:800; color:#047857;"></span>
-                    </div>
-
-                    <div class="manage-grid">
-                        <!-- Coluna Jurados + Links -->
-                        <div class="manage-box">
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                                <h3 style="margin:0; font-size:16px; font-weight:900; color:#0f172a;">
-                                    🧑‍⚖️ Jurados (<span id="manageJudgesCount">4</span>)
-                                </h3>
-                            </div>
-
-                            <div style="display:flex; gap:8px;">
-                                <input type="text" id="newJudgeNameInput" class="inline-input" style="flex:1;" placeholder="Nome do novo jurado (ex.: Jurado 5)" />
-                                <button type="button" class="btn-sm btn-sm-green" onclick="addJudge()">
-                                    <span>+ Adicionar</span>
-                                </button>
-                            </div>
-
-                            <div id="manageJudgesList" style="display:flex; flex-direction:column; gap:10px;"></div>
-                        </div>
-
-                        <!-- Coluna Equipes -->
-                        <div class="manage-box">
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                                <h3 style="margin:0; font-size:16px; font-weight:900; color:#0f172a;">
-                                    🎭 Equipes (<span id="manageTeamsCount">3</span>)
-                                </h3>
-                            </div>
-
-                            <div style="display:flex; gap:8px;">
-                                <input type="text" id="newTeamNameInput" class="inline-input" style="flex:1;" placeholder="Nome da nova equipe (ex.: Equipe 4)" />
-                                <button type="button" class="btn-sm btn-sm-green" onclick="addTeam()">
-                                    <span>+ Adicionar</span>
-                                </button>
-                            </div>
-
-                            <div id="manageTeamsList" style="display:flex; flex-direction:column; gap:10px;"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== MODAL REVELAR GRANDE CAMPEÃ ==================== -->
-        <div id="championModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="championHeadline">
-            <div class="champion-card">
-                <div style="text-align:right; margin-bottom:6px;">
-                    <button type="button" class="pill-btn pill-btn-ghost" onclick="closeChampionReveal()">
-                        <span>✕</span>
-                        <span>Fechar</span>
-                    </button>
-                </div>
-
-                <div id="championEmoji" style="font-size:64px; line-height:1.1;">🏆</div>
-                <div id="championHeadline" style="font-family:'Fredoka',sans-serif; font-size:clamp(20px,3vw,30px); font-weight:700; color:#fde047; margin-top:8px;">
-                    E A GRANDE CAMPEÃ É...
-                </div>
-
-                <div class="champion-name-box">
-                    <h2 id="championName" class="champion-name-text">AGUARDANDO AVALIAÇÕES</h2>
-                </div>
-
-                <div id="championScore" class="champion-score-pill">00,0 PONTOS</div>
-
-                <div id="championBreakdown" class="breakdown-grid hidden"></div>
-
-                <p style="margin:18px 0 0; font-size:13px; font-weight:700; color:#bfdbfe;">
-                    🎵 Qualidade também se canta! Parabéns às equipes! 🎵
-                </p>
-            </div>
+          </div>
         </div>
+
+        <!-- 1st Place (Center) -->
+        <div class="podium-col rank-1" id="podium-1">
+          <div class="medal-badge">1º</div>
+          <div class="pedestal-body">
+            <div class="team-name-plate" id="name-1">Aguardando</div>
+            <div class="score-screen">
+              <div class="score-value" id="pts-1">00,0</div>
+              <div class="score-unit">pontos</div>
+              <div class="score-meta" id="meta-1">0 jurados</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3rd Place (Right) -->
+        <div class="podium-col rank-3" id="podium-3">
+          <div class="medal-badge">3º</div>
+          <div class="pedestal-body">
+            <div class="team-name-plate" id="name-3">Aguardando</div>
+            <div class="score-screen">
+              <div class="score-value" id="pts-3">00,0</div>
+              <div class="score-unit">pontos</div>
+              <div class="score-meta" id="meta-3">0 jurados</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trophy SVG -->
+      <div class="trophy-box">
+        <svg class="trophy-svg" viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="90" cy="206" rx="52" ry="10" fill="rgba(0,0,0,0.45)"/>
+          <rect x="48" y="176" width="84" height="24" rx="6" fill="#1e293b" stroke="#fbbf24" stroke-width="3"/>
+          <rect x="64" y="164" width="52" height="14" rx="4" fill="#f59e0b"/>
+          <rect x="81" y="118" width="18" height="48" fill="#fbbf24"/>
+          <path d="M44 46 C16 46, 16 98, 52 104" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linecap="round"/>
+          <path d="M136 46 C164 46, 164 98, 128 104" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linecap="round"/>
+          <path d="M42 32 H138 L126 102 C122 124, 58 124, 54 102 Z" fill="#facc15" stroke="#b45309" stroke-width="4"/>
+          <circle cx="90" cy="74" r="22" fill="#fef08a" stroke="#b45309" stroke-width="3"/>
+          <path d="M80 74 L87 82 L102 66" stroke="#b45309" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
     </div>
 
-    <script>
-        /* =========================================================================
-           1. CONSTANTES OFICIAIS, PARÂMETROS DA URL E ESTADO CENTRALIZADO
-           ========================================================================= */
-        const CRITERIA = [
-            { key: 'criatividade', label: 'Criatividade', max: 25, icon: '💡', desc: 'Originalidade e adaptação da letra (máx. 25)' },
-            { key: 'tema',         label: 'Relação com o tema', max: 25, icon: '✅', desc: 'Aderência aos conceitos de Qualidade (máx. 25)' },
-            { key: 'participacao', label: 'Participação', max: 20, icon: '🤝', desc: 'Engajamento e sincronia do grupo (máx. 20)' },
-            { key: 'apresentacao', label: 'Apresentação', max: 20, icon: '🎤', desc: 'Desenvoltura, ritmo e clareza (máx. 20)' },
-            { key: 'animacao',     label: 'Animação e interação', max: 10, icon: '🔥', desc: 'Energia no palco e conexão com a plateia (máx. 10)' }
-        ];
+    <div class="stage-footer-banner" id="stageStatusBanner">
+      QUALIDADE TAMBÉM SE CANTA! • AGUARDANDO NOTAS DOS JURADOS
+    </div>
+  </main>
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const judgeParamId = (urlParams.get('jurado') || '').trim();
-        const isJudgeIsolatedMode = judgeParamId.length > 0;
+  <!-- ==================== VIEW 2: ADMIN AUDIT & CRITERIA BREAKDOWN ==================== -->
+  <section class="view-section" id="viewAudit">
+    <div class="panel-card">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">📊 Consolidado Oficial por Equipe (Média dos Critérios)</div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">Cálculo automático em tempo real conforme os votos chegam do Supabase</div>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; font-weight:700; cursor:pointer;">
+          <input type="checkbox" id="strictModeChk" onchange="recomputeAndRender()" />
+          Exigir todos os jurados para exibir pontuação no pódio
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pos.</th>
+              <th>Equipe</th>
+              <th>Criatividade (/25)</th>
+              <th>Tema (/25)</th>
+              <th>Participação (/20)</th>
+              <th>Apresentação (/20)</th>
+              <th>Animação (/10)</th>
+              <th>TOTAL (/100)</th>
+              <th>Jurados</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
 
-        let currentRoom = (urlParams.get('sala') || 'parodia-qualidade').trim() || 'parodia-qualidade';
-        let activeAdminTab = 'stage';
-        let soundEnabled = true;
-        let broadcastChannel = null;
+    <div class="panel-card">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">🧾 Auditoria Individual — Notas Lançadas por Cada Jurado</div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">Apenas o administrador visualiza este detalhamento</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="clearAllVotes()">🗑️ Zerar Todos os Votos da Sala</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jurado</th>
+              <th>Equipe</th>
+              <th>Criatividade</th>
+              <th>Tema</th>
+              <th>Participação</th>
+              <th>Apresentação</th>
+              <th>Animação</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
-        // Rascunhos locais do jurado no navegador (para detectar alterações não lançadas ainda)
-        let draftScores = {};
-        // Rastreia se o jurado já enviou pelo menos uma vez cada equipe
-        let submittedFlags = {};
+  <!-- ==================== VIEW 3: MANAGE JUDGES, TEAMS, LINKS & SUPABASE ==================== -->
+  <section class="view-section" id="viewManage">
+    <div class="panel-card">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">🔌 Conexão Supabase Postgres Realtime</div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">Suas credenciais já estão embutidas diretamente no código para acesso sem login</div>
+        </div>
+      </div>
 
-        let state = createDefaultState();
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Supabase Project URL</label>
+          <input type="text" class="input-ctrl" id="sbUrlInput" placeholder="https://seu-projeto.supabase.co" />
+        </div>
+        <div class="form-group">
+          <label>Supabase Anon Public Key</label>
+          <input type="text" class="input-ctrl" id="sbKeyInput" placeholder="sb_publishable_..." />
+        </div>
+      </div>
 
-        function createDefaultState() {
-            const judges = [
-                { id: 'j1', name: 'Jurado 1' },
-                { id: 'j2', name: 'Jurado 2' },
-                { id: 'j3', name: 'Jurado 3' },
-                { id: 'j4', name: 'Jurado 4' }
-            ];
-            const teams = [
-                { id: 'e1', name: 'Equipe 1' },
-                { id: 'e2', name: 'Equipe 2' },
-                { id: 'e3', name: 'Equipe 3' }
-            ];
-            const scores = {};
-            judges.forEach(j => {
-                scores[j.id] = {};
-                teams.forEach(t => {
-                    scores[j.id][t.id] = createEmptyCriterionMap();
-                });
-            });
-            return {
-                strictMode: false,
-                judges,
-                teams,
-                scores
-            };
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:end;">
+        <div class="form-group" style="margin-bottom:0; min-width:220px;">
+          <label>Código da Sala / Evento</label>
+          <input type="text" class="input-ctrl" id="roomInput" value="parodia-qualidade-2026" />
+        </div>
+        <button class="btn btn-primary" onclick="saveSupabaseConfig()">💾 Salvar & Conectar Realtime</button>
+        <button class="btn btn-secondary" onclick="toggleSqlModal()">📄 Ver SQL da Tabela Supabase</button>
+      </div>
+
+      <div id="sqlBox" style="display:none; margin-top:14px; background:#020817; padding:14px; border-radius:12px; border:1px solid #334155;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="color:#38bdf8; font-size:0.85rem;">Execute este SQL no SQL Editor do seu Supabase:</strong>
+          <button class="btn btn-secondary btn-sm" onclick="copySql()">📋 Copiar SQL</button>
+        </div>
+        <pre id="sqlCode" style="font-size:0.78rem; color:#e2e8f0; overflow-x:auto; line-height:1.45;">create table if not exists public.votos_parodia (
+  id text primary key,
+  sala text not null,
+  jurado_id text not null,
+  jurado_nome text not null,
+  equipe_id text not null,
+  equipe_nome text not null,
+  criatividade numeric(5,2) not null default 0,
+  tema numeric(5,2) not null default 0,
+  participacao numeric(5,2) not null default 0,
+  apresentacao numeric(5,2) not null default 0,
+  animacao numeric(5,2) not null default 0,
+  total numeric(6,2) not null default 0,
+  atualizado_em timestamptz not null default now()
+);
+
+alter table public.votos_parodia enable row level security;
+
+create policy "Acesso publico leitura" on public.votos_parodia
+  for select using (true);
+
+create policy "Acesso publico insercao" on public.votos_parodia
+  for insert with check (true);
+
+create policy "Acesso publico atualizacao" on public.votos_parodia
+  for update using (true);
+
+create policy "Acesso publico exclusao" on public.votos_parodia
+  for delete using (true);
+
+alter publication supabase_realtime add table public.votos_parodia;</pre>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Manage Judges & Individual Links -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">🧑‍⚖️ Jurados & Links Exclusivos</div>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input type="text" class="input-ctrl" id="newJudgeName" placeholder="Nome do novo jurado..." />
+          <button class="btn btn-primary" onclick="addJudge()">+ Adicionar</button>
+        </div>
+        <div id="judgesManageList"></div>
+      </div>
+
+      <!-- Manage Teams -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">🎵 Equipes Participantes</div>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input type="text" class="input-ctrl" id="newTeamName" placeholder="Nome da nova equipe..." />
+          <button class="btn btn-primary" onclick="addTeam()">+ Adicionar</button>
+        </div>
+        <div id="teamsManageList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== JUDGE EXCLUSIVE VIEW (?jurado=...) ==================== -->
+  <main class="judge-shell" id="judgeExclusiveView" style="display:none;">
+    <div class="judge-hero">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span style="font-size:0.78rem; font-weight:800; color:var(--gold); letter-spacing:1px;">🎤 PARÓDIA DA QUALIDADE • CÉDULA OFICIAL</span>
+        <span class="conn-badge" id="judgeConnBadge">
+          <span class="conn-dot"></span>
+          <span id="judgeConnText">Conectando...</span>
+        </span>
+      </div>
+      <h1 style="font-size:1.45rem; margin-top:8px;" id="judgeHeaderName">Jurado</h1>
+      <p style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">
+        Acesso direto sem login ou conta. Avalie os <strong>5 critérios</strong> de cada equipe e toque em <strong>🚀 Lançar Nota</strong> para computar em tempo real no placar.
+      </p>
+      <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span class="status-pill status-wait" id="judgeProgressPill">0 de 3 equipes lançadas</span>
+        <button class="btn btn-gold btn-sm" onclick="submitAllJudgeTeams()">⚡ Lançar Todas as Equipes</button>
+      </div>
+    </div>
+
+    <div id="judgeTeamsContainer"></div>
+  </main>
+
+  <!-- ==================== GRAND CHAMPION REVEAL MODAL ==================== -->
+  <div class="reveal-overlay" id="revealOverlay">
+    <div class="reveal-card">
+      <div style="font-size:3.5rem; margin-bottom:8px;">🏆</div>
+      <div style="font-size:1.15rem; font-weight:900; color:#38bdf8; letter-spacing:2px;" id="revealSubtitle">
+        E A GRANDE CAMPEÃ É...
+      </div>
+      <div style="font-size:clamp(2rem, 5vw, 3.6rem); font-weight:900; color:#fde047; margin:14px 0; text-shadow:0 4px 16px rgba(0,0,0,0.6);" id="revealWinnerName">
+        EQUIPE 1
+      </div>
+      <div style="display:inline-block; background:#fefce8; color:#0f172a; font-weight:900; font-size:1.65rem; padding:10px 28px; border-radius:999px; border:4px solid #f59e0b;" id="revealWinnerScore">
+        00,0 PONTOS
+      </div>
+      <div style="margin-top:26px;">
+        <button class="btn btn-secondary" onclick="closeReveal()">✖ Voltar ao Placar Geral</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    /* ==========================================================================
+       1. CREDENCIAIS SUPABASE EMBUTIDAS (ACESSO DIRETO SEM LOGIN)
+       ========================================================================== */
+    const DEFAULT_SUPABASE_URL = "https://idiejpihqjercgkbiwme.supabase.co";
+    const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_phBVBp-crTj8Dsq5sKvUkA_CAi9EvOh";
+
+    const CRITERIA = [
+      { key: "criatividade", label: "Criatividade e letra", max: 25 },
+      { key: "tema", label: "Relação com o tema Qualidade", max: 25 },
+      { key: "participacao", label: "Participação da equipe", max: 20 },
+      { key: "apresentacao", label: "Apresentação e ritmo", max: 20 },
+      { key: "animacao", label: "Animação e interação", max: 10 }
+    ];
+
+    let state = {
+      sbUrl: DEFAULT_SUPABASE_URL,
+      sbKey: DEFAULT_SUPABASE_ANON_KEY,
+      sala: "parodia-qualidade-2026",
+      judges: [
+        { id: "j1", name: "Jurado 1" },
+        { id: "j2", name: "Jurado 2" },
+        { id: "j3", name: "Jurado 3" },
+        { id: "j4", name: "Jurado 4" }
+      ],
+      teams: [
+        { id: "e1", name: "Equipe 1" },
+        { id: "e2", name: "Equipe 2" },
+        { id: "e3", name: "Equipe 3" }
+      ],
+      votes: {}, // key: `${juradoId}__${equipeId}` -> vote object
+      drafts: {} // local form buffer for judge
+    };
+
+    let supabaseClient = null;
+    let realtimeChannel = null;
+    let activeJudgeId = null;
+    let lastTopOrder = [];
+
+    /* ==========================================================================
+       2. INITIALIZATION & URL PARAMETER ROUTING
+       ========================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      initConfettiCanvas();
+      loadConfigFromUrlAndStorage();
+
+      const params = new URLSearchParams(window.location.search);
+      activeJudgeId = params.get("jurado");
+
+      if (activeJudgeId) {
+        // Strict Judge Mode: hide all admin UI
+        document.getElementById("adminTopbar").style.display = "none";
+        document.getElementById("viewStage").style.display = "none";
+        document.getElementById("viewAudit").style.display = "none";
+        document.getElementById("viewManage").style.display = "none";
+        document.getElementById("judgeExclusiveView").style.display = "block";
+        renderJudgeInterface();
+      } else {
+        // Admin Mode
+        document.getElementById("sbUrlInput").value = state.sbUrl;
+        document.getElementById("sbKeyInput").value = state.sbKey;
+        document.getElementById("roomInput").value = state.sala;
+        renderManageLists();
+        recomputeAndRender();
+      }
+
+      connectSupabase();
+    });
+
+    function loadConfigFromUrlAndStorage() {
+      const saved = localStorage.getItem("parodia_sb_state_v2");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        } catch (e) {}
+      }
+
+      if (!state.sbUrl) state.sbUrl = DEFAULT_SUPABASE_URL;
+      if (!state.sbKey) state.sbKey = DEFAULT_SUPABASE_ANON_KEY;
+
+      const params = new URLSearchParams(window.location.search);
+      let urlChangedConfig = false;
+      if (params.get("sala")) { state.sala = params.get("sala"); urlChangedConfig = true; }
+      if (params.get("u")) { state.sbUrl = decodeURIComponent(params.get("u")); urlChangedConfig = true; }
+      if (params.get("k")) { state.sbKey = decodeURIComponent(params.get("k")); urlChangedConfig = true; }
+
+      // Decode shared roster payload if present in judge link
+      if (params.get("cfg")) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(params.get("cfg")))));
+          if (Array.isArray(decoded.j) && decoded.j.length) state.judges = decoded.j;
+          if (Array.isArray(decoded.t) && decoded.t.length) state.teams = decoded.t;
+          urlChangedConfig = true;
+        } catch (e) {}
+      }
+      if (urlChangedConfig) {
+        persistLocalState();
+      }
+    }
+
+    function persistLocalState() {
+      try {
+        localStorage.setItem("parodia_sb_state_v2", JSON.stringify({
+          sbUrl: state.sbUrl,
+          sbKey: state.sbKey,
+          sala: state.sala,
+          judges: state.judges,
+          teams: state.teams,
+          votes: state.votes
+        }));
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       3. SUPABASE POSTGRES REALTIME CONNECTION (ANÔNIMO / SEM SESSÃO DE LOGIN)
+       ========================================================================== */
+    async function connectSupabase() {
+      const url = (state.sbUrl || DEFAULT_SUPABASE_URL).trim();
+      const key = (state.sbKey || DEFAULT_SUPABASE_ANON_KEY).trim();
+
+      if (!url || !key) {
+        updateConnStatus(false, "Configure URL e Key na aba ⚙️");
+        return;
+      }
+
+      try {
+        if (realtimeChannel && supabaseClient) {
+          await supabaseClient.removeChannel(realtimeChannel);
         }
 
-        function createEmptyCriterionMap() {
-            return {
-                criatividade: null,
-                tema: null,
-                participacao: null,
-                apresentacao: null,
-                animacao: null
-            };
-        }
-
-        function getStorageKey(room = currentRoom) {
-            return `parodia_qualidade_sala_${room}`;
-        }
-
-        function getChannelName(room = currentRoom) {
-            return `parodia_qualidade_channel_${room}`;
-        }
-
-        function setupBroadcastChannel() {
-            if (broadcastChannel) {
-                try { broadcastChannel.close(); } catch (e) {}
-            }
-            if (typeof BroadcastChannel !== 'undefined') {
-                broadcastChannel = new BroadcastChannel(getChannelName());
-                broadcastChannel.onmessage = (event) => {
-                    if (event.data && event.data.type === 'STATE_UPDATED') {
-                        loadStateFromStorage(false);
-                        refreshAllViews(false);
-                    }
-                };
-            }
-        }
-
-        function loadStateFromStorage(initDrafts = true) {
-            try {
-                const raw = localStorage.getItem(getStorageKey());
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.judges) && Array.isArray(parsed.teams) && parsed.scores) {
-                        state = normalizeState(parsed);
-                    }
-                }
-            } catch (err) {
-                console.error('Erro ao ler estado:', err);
-            }
-
-            if (initDrafts) {
-                syncDraftsFromState();
-            }
-        }
-
-        function normalizeState(rawState) {
-            const judges = rawState.judges.length > 0 ? rawState.judges : createDefaultState().judges;
-            const teams = rawState.teams.length > 0 ? rawState.teams : createDefaultState().teams;
-            const scores = {};
-
-            judges.forEach(j => {
-                scores[j.id] = {};
-                teams.forEach(t => {
-                    const existing = (rawState.scores[j.id] && rawState.scores[j.id][t.id]) || {};
-                    const map = createEmptyCriterionMap();
-                    CRITERIA.forEach(c => {
-                        const v = existing[c.key];
-                        map[c.key] = (v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v)))
-                            ? clampCriterion(Number(v), c.max)
-                            : null;
-                    });
-                    scores[j.id][t.id] = map;
-                });
-            });
-
-            return {
-                strictMode: Boolean(rawState.strictMode),
-                judges,
-                teams,
-                scores
-            };
-        }
-
-        function saveStateAndBroadcast(animateStage = true) {
-            try {
-                localStorage.setItem(getStorageKey(), JSON.stringify(state));
-            } catch (err) {
-                console.error('Erro ao salvar estado:', err);
-            }
-
-            if (broadcastChannel) {
-                try {
-                    broadcastChannel.postMessage({ type: 'STATE_UPDATED', room: currentRoom, ts: Date.now() });
-                } catch (err) {}
-            }
-
-            refreshAllViews(animateStage);
-        }
-
-        window.addEventListener('storage', (e) => {
-            if (e.key === getStorageKey()) {
-                loadStateFromStorage(false);
-                refreshAllViews(false);
-            }
+        supabaseClient = window.supabase.createClient(url, key, {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+          }
         });
 
-        /* =========================================================================
-           2. CÁLCULO DAS NOTAS, MÉDIAS E RANKING
-           ========================================================================= */
-        function clampCriterion(val, max) {
-            if (Number.isNaN(val)) return null;
-            if (val < 0) return 0;
-            if (val > max) return max;
-            return Math.round(val * 10) / 10;
-        }
+        await fetchAllVotes(false);
 
-        function isCriterionMapComplete(map) {
-            if (!map) return false;
-            return CRITERIA.every(c => map[c.key] !== null && map[c.key] !== undefined && !Number.isNaN(Number(map[c.key])));
-        }
-
-        function sumCriterionMap(map) {
-            if (!map) return 0;
-            return CRITERIA.reduce((acc, c) => {
-                const v = map[c.key];
-                return acc + (v !== null && v !== undefined && !Number.isNaN(Number(v)) ? Number(v) : 0);
-            }, 0);
-        }
-
-        function getCompletedEvaluationsCount() {
-            let done = 0;
-            state.judges.forEach(j => {
-                state.teams.forEach(t => {
-                    const map = state.scores[j.id] && state.scores[j.id][t.id];
-                    if (isCriterionMapComplete(map)) {
-                        done++;
-                    }
-                });
-            });
-            return {
-                done,
-                total: state.judges.length * state.teams.length
-            };
-        }
-
-        function computeTeamResult(teamId) {
-            let completedJudges = 0;
-            const criterionAverages = {};
-            let anyScoreExists = false;
-
-            CRITERIA.forEach(c => {
-                const values = [];
-                state.judges.forEach(j => {
-                    const map = state.scores[j.id] && state.scores[j.id][teamId];
-                    const val = map ? map[c.key] : null;
-                    if (val !== null && val !== undefined && !Number.isNaN(Number(val))) {
-                        values.push(Number(val));
-                        anyScoreExists = true;
-                    }
-                });
-                criterionAverages[c.key] = values.length > 0
-                    ? values.reduce((a, b) => a + b, 0) / values.length
-                    : null;
-            });
-
-            state.judges.forEach(j => {
-                const map = state.scores[j.id] && state.scores[j.id][teamId];
-                if (isCriterionMapComplete(map)) {
-                    completedJudges++;
+        realtimeChannel = supabaseClient
+          .channel(`parodia-room-${state.sala}`)
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "votos_parodia",
+              filter: `sala=eq.${state.sala}`
+            },
+            (payload) => {
+              if (payload.eventType === "DELETE") {
+                const oldId = payload.old?.id;
+                if (oldId) {
+                  const suffix = oldId.replace(`${state.sala}__`, "");
+                  delete state.votes[suffix];
                 }
-            });
-
-            if (state.strictMode && completedJudges < state.judges.length) {
-                return {
-                    completedJudges,
-                    totalJudges: state.judges.length,
-                    criterionAverages,
-                    finalScore: -1
-                };
+              } else if (payload.new) {
+                const row = payload.new;
+                const key = `${row.jurado_id}__${row.equipe_id}`;
+                state.votes[key] = row;
+              }
+              persistLocalState();
+              if (activeJudgeId) {
+                renderJudgeInterface();
+              } else {
+                recomputeAndRender(true);
+              }
             }
-
-            if (!anyScoreExists) {
-                return {
-                    completedJudges,
-                    totalJudges: state.judges.length,
-                    criterionAverages,
-                    finalScore: -1
-                };
+          )
+          .subscribe((status) => {
+            if (status === "SUBSCRIBED") {
+              updateConnStatus(true, "Supabase Realtime Ao Vivo");
+            } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+              updateConnStatus(false, "Reconectando Realtime...");
             }
+          });
+      } catch (err) {
+        console.error(err);
+        updateConnStatus(false, "Erro de conexão Supabase");
+      }
+    }
 
-            const total = CRITERIA.reduce((sum, c) => {
-                const avg = criterionAverages[c.key];
-                return sum + (avg !== null ? avg : 0);
-            }, 0);
+    async function fetchAllVotes(notify = false) {
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient
+        .from("votos_parodia")
+        .select("*")
+        .eq("sala", state.sala);
 
-            return {
-                completedJudges,
-                totalJudges: state.judges.length,
-                criterionAverages,
-                finalScore: Math.round(total * 10) / 10
-            };
+      if (error) {
+        console.error("Erro ao buscar votos:", error);
+        updateConnStatus(false, "Erro ao ler tabela votos_parodia");
+        if (notify) showToast("Erro ao sincronizar: verifique se a tabela votos_parodia foi criada.");
+        return;
+      }
+
+      updateConnStatus(true, "Supabase Realtime Ao Vivo");
+      const freshVotes = {};
+      (data || []).forEach((row) => {
+        freshVotes[`${row.jurado_id}__${row.equipe_id}`] = row;
+      });
+      state.votes = freshVotes;
+      persistLocalState();
+
+      if (activeJudgeId) {
+        renderJudgeInterface();
+      } else {
+        recomputeAndRender(true);
+      }
+      if (notify) showToast("Placar sincronizado com o banco!");
+    }
+
+    function updateConnStatus(isOnline, text) {
+      const adminBadge = document.getElementById("adminConnBadge");
+      const adminText = document.getElementById("adminConnText");
+      const judgeBadge = document.getElementById("judgeConnBadge");
+      const judgeText = document.getElementById("judgeConnText");
+
+      if (adminBadge) {
+        adminBadge.className = `conn-badge ${isOnline ? "online" : "offline"}`;
+        adminText.textContent = text;
+      }
+      if (judgeBadge) {
+        judgeBadge.className = `conn-badge ${isOnline ? "online" : "offline"}`;
+        judgeText.textContent = isOnline ? "Central Conectada" : text;
+      }
+    }
+
+    function saveSupabaseConfig() {
+      state.sbUrl = document.getElementById("sbUrlInput").value.trim() || DEFAULT_SUPABASE_URL;
+      state.sbKey = document.getElementById("sbKeyInput").value.trim() || DEFAULT_SUPABASE_ANON_KEY;
+      state.sala = document.getElementById("roomInput").value.trim() || "parodia-qualidade-2026";
+      persistLocalState();
+      renderManageLists();
+      connectSupabase();
+      showToast("Configurações salvas! Conectando ao Supabase...");
+    }
+
+    /* ==========================================================================
+       4. JUDGE INTERFACE (STRICTLY ISOLATED VOTING)
+       ========================================================================== */
+    function renderJudgeInterface() {
+      const judge = state.judges.find((j) => j.id === activeJudgeId) || {
+        id: activeJudgeId,
+        name: `Jurado (${activeJudgeId})`
+      };
+      document.getElementById("judgeHeaderName").textContent = `🧑‍⚖️ ${judge.name}`;
+
+      let completedCount = 0;
+      const container = document.getElementById("judgeTeamsContainer");
+      container.innerHTML = "";
+
+      state.teams.forEach((team) => {
+        const voteKey = `${judge.id}__${team.id}`;
+        const savedVote = state.votes[voteKey];
+        if (savedVote) completedCount++;
+
+        if (!state.drafts[voteKey]) {
+          state.drafts[voteKey] = savedVote
+            ? {
+                criatividade: Number(savedVote.criatividade),
+                tema: Number(savedVote.tema),
+                participacao: Number(savedVote.participacao),
+                apresentacao: Number(savedVote.apresentacao),
+                animacao: Number(savedVote.animacao)
+              }
+            : { criatividade: 20, tema: 20, participacao: 16, apresentacao: 16, animacao: 8 };
         }
 
-        function getRankedTeams() {
-            return state.teams
-                .map((team, index) => ({
-                    ...team,
-                    originalIndex: index,
-                    ...computeTeamResult(team.id)
-                }))
-                .sort((a, b) => {
-                    if (b.finalScore !== a.finalScore) {
-                        return b.finalScore - a.finalScore;
-                    }
-                    return a.originalIndex - b.originalIndex;
-                });
+        const draft = state.drafts[voteKey];
+        const currentTotal = CRITERIA.reduce((acc, c) => acc + (Number(draft[c.key]) || 0), 0);
+
+        const card = document.createElement("div");
+        card.className = `judge-team-card ${savedVote ? "submitted" : ""}`;
+
+        let criteriaHtml = "";
+        CRITERIA.forEach((c) => {
+          const val = draft[c.key];
+          criteriaHtml += `
+            <div class="crit-row">
+              <div class="crit-top">
+                <span class="crit-name">${c.label}</span>
+                <span class="crit-max">Máx: ${c.max} pts</span>
+              </div>
+              <div class="crit-controls">
+                <input type="range" min="0" max="${c.max}" step="0.5" value="${val}"
+                  oninput="updateDraftScore('${voteKey}', '${c.key}', this.value, ${c.max}, true)" />
+                <input type="number" class="num-box" id="num_${voteKey}_${c.key}" min="0" max="${c.max}" step="0.5" value="${val}"
+                  onchange="updateDraftScore('${voteKey}', '${c.key}', this.value, ${c.max}, false)" />
+              </div>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+            <div>
+              <h2 style="font-size:1.2rem; color:#fde047;">🎵 ${escapeHtml(team.name)}</h2>
+              <span class="status-pill ${savedVote ? "status-done" : "status-wait"}" style="margin-top:4px;">
+                ${savedVote ? "✓ Computado na Central" : "⏳ Pendente de lançamento"}
+              </span>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">NOTA TOTAL</div>
+              <div style="font-size:1.75rem; font-weight:900; color:var(--teal);" id="total_${voteKey}">
+                ${currentTotal.toFixed(1).replace(".", ",")} <span style="font-size:0.85rem; color:#cbd5e1;">/100</span>
+              </div>
+            </div>
+          </div>
+
+          ${criteriaHtml}
+
+          <button class="btn ${savedVote ? "btn-gold" : "btn-primary"}" style="width:100%; padding:13px; font-size:1rem; margin-top:6px;"
+            id="btn_send_${voteKey}" onclick="submitTeamVote('${team.id}')">
+            ${savedVote ? "🔄 Atualizar Nota na Central" : "🚀 Lançar Nota"}
+          </button>
+        `;
+
+        container.appendChild(card);
+      });
+
+      const pill = document.getElementById("judgeProgressPill");
+      pill.textContent = `${completedCount} de ${state.teams.length} equipes lançadas`;
+      pill.className = `status-pill ${completedCount === state.teams.length ? "status-done" : "status-wait"}`;
+    }
+
+    function updateDraftScore(voteKey, critKey, rawVal, maxVal, fromSlider) {
+      let val = parseFloat(rawVal);
+      if (isNaN(val) || val < 0) val = 0;
+      if (val > maxVal) val = maxVal;
+
+      state.drafts[voteKey][critKey] = val;
+
+      const numInput = document.getElementById(`num_${voteKey}_${critKey}`);
+      if (numInput && fromSlider) numInput.value = val;
+
+      const total = CRITERIA.reduce((acc, c) => acc + (Number(state.drafts[voteKey][c.key]) || 0), 0);
+      const totalEl = document.getElementById(`total_${voteKey}`);
+      if (totalEl) {
+        totalEl.innerHTML = `${total.toFixed(1).replace(".", ",")} <span style="font-size:0.85rem; color:#cbd5e1;">/100</span>`;
+      }
+    }
+
+    async function submitTeamVote(teamId) {
+      if (!supabaseClient) {
+        await connectSupabase();
+      }
+      if (!supabaseClient) {
+        showToast("⚠️ Erro de conexão com o banco.");
+        return;
+      }
+
+      const judge = state.judges.find((j) => j.id === activeJudgeId) || { id: activeJudgeId, name: activeJudgeId };
+      const team = state.teams.find((t) => t.id === teamId);
+      if (!team) return;
+
+      const voteKey = `${judge.id}__${team.id}`;
+      const draft = state.drafts[voteKey];
+      const total = CRITERIA.reduce((acc, c) => acc + (Number(draft[c.key]) || 0), 0);
+
+      const btn = document.getElementById(`btn_send_${voteKey}`);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Enviando para a central...";
+      }
+
+      const payload = {
+        id: `${state.sala}__${voteKey}`,
+        sala: state.sala,
+        jurado_id: judge.id,
+        jurado_nome: judge.name,
+        equipe_id: team.id,
+        equipe_nome: team.name,
+        criatividade: Number(draft.criatividade),
+        tema: Number(draft.tema),
+        participacao: Number(draft.participacao),
+        apresentacao: Number(draft.apresentacao),
+        animacao: Number(draft.animacao),
+        total: Number(total.toFixed(2)),
+        atualizado_em: new Date().toISOString()
+      };
+
+      const { error } = await supabaseClient
+        .from("votos_parodia")
+        .upsert(payload, { onConflict: "id" });
+
+      if (error) {
+        console.error(error);
+        showToast("❌ Falha ao enviar nota: " + (error.message || "verifique sua internet"));
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "🚀 Tentar Novamente";
+        }
+        return;
+      }
+
+      state.votes[voteKey] = payload;
+      persistLocalState();
+      renderJudgeInterface();
+      showToast(`✅ Nota de ${team.name} computada na central!`);
+    }
+
+    async function submitAllJudgeTeams() {
+      for (const team of state.teams) {
+        await submitTeamVote(team.id);
+      }
+    }
+
+    /* ==========================================================================
+       5. SCOREBOARD CALCULATION, ANIMATED PODIUM & ADMIN TABLES
+       ========================================================================== */
+    function computeStandings() {
+      const strictMode = document.getElementById("strictModeChk")?.checked || false;
+      const totalJudges = state.judges.length;
+
+      const results = state.teams.map((team) => {
+        const teamVotes = state.judges
+          .map((j) => state.votes[`${j.id}__${team.id}`])
+          .filter(Boolean);
+
+        const count = teamVotes.length;
+        const sums = { criatividade: 0, tema: 0, participacao: 0, apresentacao: 0, animacao: 0 };
+
+        teamVotes.forEach((v) => {
+          CRITERIA.forEach((c) => {
+            sums[c.key] += Number(v[c.key]) || 0;
+          });
+        });
+
+        const avgs = {};
+        let finalScore = 0;
+        if (count > 0) {
+          CRITERIA.forEach((c) => {
+            avgs[c.key] = sums[c.key] / count;
+            finalScore += avgs[c.key];
+          });
+        } else {
+          CRITERIA.forEach((c) => (avgs[c.key] = 0));
         }
 
-        function formatBR(num) {
-            if (num < 0 || Number.isNaN(num)) return '00,0 pontos';
-            return num.toFixed(1).replace('.', ',') + ' pontos';
-        }
-
-        /* =========================================================================
-           3. MODO JURADO ISOLADO (?jurado=<id>)
-           ========================================================================= */
-        function resolveActiveJudge() {
-            const found = state.judges.find(j => j.id.toLowerCase() === judgeParamId.toLowerCase());
-            if (found) return found;
-            return {
-                id: judgeParamId,
-                name: `Jurado (${judgeParamId})`
-            };
-        }
-
-        function syncDraftsFromState() {
-            const activeJudge = resolveActiveJudge();
-            draftScores = {};
-            submittedFlags = {};
-
-            state.teams.forEach(team => {
-                const savedMap = (state.scores[activeJudge.id] && state.scores[activeJudge.id][team.id])
-                    ? state.scores[activeJudge.id][team.id]
-                    : createEmptyCriterionMap();
-                draftScores[team.id] = { ...savedMap };
-                submittedFlags[team.id] = isCriterionMapComplete(savedMap);
-            });
-        }
-
-        function isTeamDraftDirty(teamId) {
-            const activeJudge = resolveActiveJudge();
-            const savedMap = (state.scores[activeJudge.id] && state.scores[activeJudge.id][teamId])
-                ? state.scores[activeJudge.id][teamId]
-                : createEmptyCriterionMap();
-            const draftMap = draftScores[teamId] || createEmptyCriterionMap();
-
-            return CRITERIA.some(c => {
-                const sVal = savedMap[c.key] === null ? null : Number(savedMap[c.key]);
-                const dVal = draftMap[c.key] === null ? null : Number(draftMap[c.key]);
-                return sVal !== dVal;
-            });
-        }
-
-        function renderIsolatedJudgeView() {
-            const activeJudge = resolveActiveJudge();
-            document.getElementById('isolatedJudgeTitle').textContent = `${activeJudge.name}`;
-
-            let sentCount = 0;
-            state.teams.forEach(team => {
-                const savedMap = state.scores[activeJudge.id] && state.scores[activeJudge.id][team.id];
-                if (isCriterionMapComplete(savedMap)) sentCount++;
-            });
-
-            document.getElementById('isolatedJudgeCount').textContent =
-                `${sentCount} de ${state.teams.length} ${state.teams.length === 1 ? 'equipe enviada' : 'equipes enviadas'}`;
-
-            const grid = document.getElementById('isolatedTeamsGrid');
-            grid.innerHTML = state.teams.map((team, idx) => {
-                const draft = draftScores[team.id] || createEmptyCriterionMap();
-                const savedMap = (state.scores[activeJudge.id] && state.scores[activeJudge.id][team.id]) || createEmptyCriterionMap();
-                const isSavedComplete = isCriterionMapComplete(savedMap);
-                const isDirty = isTeamDraftDirty(team.id);
-                const subtotal = sumCriterionMap(draft);
-
-                let cardStateClass = '';
-                let badgeHtml = '<span class="badge-status badge-pending">Pendente</span>';
-
-                if (isSavedComplete && !isDirty) {
-                    cardStateClass = 'is-submitted';
-                    badgeHtml = '<span class="badge-status badge-computed">✓ Computada</span>';
-                } else if (isDirty) {
-                    cardStateClass = 'is-dirty';
-                    badgeHtml = '<span class="badge-status badge-modified">● Não lançada</span>';
-                }
-
-                const btnClass = (isSavedComplete && !isDirty)
-                    ? 'btn-launch-team launched-state'
-                    : 'btn-launch-team';
-
-                const btnText = (isSavedComplete && !isDirty)
-                    ? '✓ Nota Computada (Atualizar)'
-                    : '🚀 Lançar Nota';
-
-                return `
-                    <article class="team-eval-card ${cardStateClass}" id="judgeCard-${team.id}">
-                        <div class="team-eval-header team-header-grad-${idx % 3}">
-                            <div>
-                                <span class="team-eval-kicker">Avaliação de ${escapeHtml(activeJudge.name)}</span>
-                                <h2 class="team-eval-name">${escapeHtml(team.name)}</h2>
-                            </div>
-                            <div id="judgeBadgeWrap-${team.id}">${badgeHtml}</div>
-                        </div>
-
-                        <div class="team-criteria-list">
-                            ${CRITERIA.map(c => {
-                                const val = draft[c.key];
-                                const numVal = (val !== null && val !== undefined && val !== '') ? val : '';
-                                const sliderVal = (val !== null && val !== undefined && val !== '') ? val : 0;
-
-                                return `
-                                    <div class="criterion-row">
-                                        <div class="criterion-top">
-                                            <div>
-                                                <div class="criterion-title">
-                                                    <span>${c.icon}</span>
-                                                    <span>${c.label}</span>
-                                                </div>
-                                                <span class="criterion-desc">${c.desc}</span>
-                                            </div>
-                                            <div class="criterion-input-group">
-                                                <input
-                                                    type="number"
-                                                    class="score-num-input"
-                                                    id="jNum-${team.id}-${c.key}"
-                                                    min="0"
-                                                    max="${c.max}"
-                                                    step="0.5"
-                                                    value="${numVal}"
-                                                    placeholder="0"
-                                                    oninput="onJudgeCriterionChange('${team.id}', '${c.key}', this.value, ${c.max}, false)"
-                                                />
-                                                <span class="score-max-label">/ ${c.max}</span>
-                                            </div>
-                                        </div>
-                                        <input
-                                            type="range"
-                                            class="score-slider"
-                                            id="jRng-${team.id}-${c.key}"
-                                            min="0"
-                                            max="${c.max}"
-                                            step="0.5"
-                                            value="${sliderVal}"
-                                            oninput="onJudgeCriterionChange('${team.id}', '${c.key}', this.value, ${c.max}, true)"
-                                        />
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-
-                        <div class="team-eval-footer">
-                            <div class="subtotal-line">
-                                <span class="subtotal-label">Total da Equipe:</span>
-                                <div>
-                                    <span id="jSubtotal-${team.id}" class="subtotal-val">${subtotal.toFixed(1).replace('.', ',')}</span>
-                                    <span class="subtotal-cap">/ 100 pts</span>
-                                </div>
-                            </div>
-
-                            <button
-                                type="button"
-                                id="btnLaunch-${team.id}"
-                                class="${btnClass}"
-                                onclick="launchSingleTeamScore('${team.id}')"
-                            >
-                                <span>${btnText}</span>
-                            </button>
-
-                            <div id="jToast-${team.id}" class="computed-toast-banner">
-                                ${isSavedComplete && !isDirty ? 'Computado em tempo real ✓' : ''}
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        function onJudgeCriterionChange(teamId, criterionKey, rawValue, maxVal, fromSlider) {
-            if (!draftScores[teamId]) {
-                draftScores[teamId] = createEmptyCriterionMap();
-            }
-
-            let parsed = null;
-            if (rawValue !== '' && rawValue !== null && rawValue !== undefined) {
-                const num = parseFloat(rawValue);
-                if (!Number.isNaN(num)) {
-                    parsed = clampCriterion(num, maxVal);
-                }
-            }
-
-            draftScores[teamId][criterionKey] = parsed;
-
-            const numInput = document.getElementById(`jNum-${teamId}-${criterionKey}`);
-            const rngInput = document.getElementById(`jRng-${teamId}-${criterionKey}`);
-
-            if (numInput && fromSlider) {
-                numInput.value = parsed !== null ? parsed : '';
-            } else if (numInput && !fromSlider && parsed !== null && String(parsed) !== rawValue && parseFloat(rawValue) > maxVal) {
-                numInput.value = parsed;
-            }
-
-            if (rngInput && !fromSlider) {
-                rngInput.value = parsed !== null ? parsed : 0;
-            }
-
-            const subtotalEl = document.getElementById(`jSubtotal-${teamId}`);
-            if (subtotalEl) {
-                subtotalEl.textContent = sumCriterionMap(draftScores[teamId]).toFixed(1).replace('.', ',');
-            }
-
-            const cardEl = document.getElementById(`judgeCard-${teamId}`);
-            const badgeWrap = document.getElementById(`judgeBadgeWrap-${teamId}`);
-            const btnEl = document.getElementById(`btnLaunch-${teamId}`);
-            const dirty = isTeamDraftDirty(teamId);
-
-            if (cardEl) {
-                cardEl.classList.remove('is-submitted', 'is-dirty');
-                if (dirty) cardEl.classList.add('is-dirty');
-                else if (isCriterionMapComplete(draftScores[teamId])) cardEl.classList.add('is-submitted');
-            }
-
-            if (badgeWrap && dirty) {
-                badgeWrap.innerHTML = '<span class="badge-status badge-modified">● Não lançada</span>';
-            }
-
-            if (btnEl && dirty) {
-                btnEl.className = 'btn-launch-team';
-                btnEl.innerHTML = '<span>🚀 Lançar Nota</span>';
-            }
-        }
-
-        function launchSingleTeamScore(teamId) {
-            const activeJudge = resolveActiveJudge();
-            const draft = draftScores[teamId] || createEmptyCriterionMap();
-            const toastEl = document.getElementById(`jToast-${teamId}`);
-
-            // Garante que todos os 5 critérios tenham valor numérico válido dentro dos limites
-            const normalizedMap = createEmptyCriterionMap();
-            for (const c of CRITERIA) {
-                const raw = draft[c.key];
-                if (raw === null || raw === undefined || raw === '' || Number.isNaN(Number(raw))) {
-                    if (toastEl) {
-                        toastEl.style.color = '#b91c1c';
-                        toastEl.textContent = `Preencha "${c.label}" (0 a ${c.max}) antes de lançar.`;
-                    }
-                    const inp = document.getElementById(`jNum-${teamId}-${c.key}`);
-                    if (inp) inp.focus();
-                    return;
-                }
-                normalizedMap[c.key] = clampCriterion(Number(raw), c.max);
-            }
-
-            if (!state.scores[activeJudge.id]) {
-                state.scores[activeJudge.id] = {};
-            }
-            state.scores[activeJudge.id][teamId] = normalizedMap;
-            draftScores[teamId] = { ...normalizedMap };
-            submittedFlags[teamId] = true;
-
-            saveStateAndBroadcast(true);
-            playConfirmBeep();
-
-            const finalToast = document.getElementById(`jToast-${teamId}`);
-            if (finalToast) {
-                finalToast.style.color = '#047857';
-                finalToast.textContent = 'Computado em tempo real ✓';
-            }
-
-            const syncBar = document.getElementById('isolatedSyncFeedback');
-            if (syncBar) {
-                const teamObj = state.teams.find(t => t.id === teamId);
-                const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                syncBar.textContent = `✓ Nota de ${teamObj ? teamObj.name : teamId} computada às ${nowStr}.`;
-            }
-        }
-
-        function launchAllJudgeScores() {
-            const activeJudge = resolveActiveJudge();
-            let launchedAny = false;
-
-            for (const team of state.teams) {
-                const draft = draftScores[team.id] || createEmptyCriterionMap();
-                const normalizedMap = createEmptyCriterionMap();
-
-                for (const c of CRITERIA) {
-                    const raw = draft[c.key];
-                    if (raw === null || raw === undefined || raw === '' || Number.isNaN(Number(raw))) {
-                        const toastEl = document.getElementById(`jToast-${team.id}`);
-                        if (toastEl) {
-                            toastEl.style.color = '#b91c1c';
-                            toastEl.textContent = `Falta "${c.label}" em ${team.name}.`;
-                        }
-                        const inp = document.getElementById(`jNum-${team.id}-${c.key}`);
-                        if (inp) inp.focus();
-                        return;
-                    }
-                    normalizedMap[c.key] = clampCriterion(Number(raw), c.max);
-                }
-
-                if (!state.scores[activeJudge.id]) {
-                    state.scores[activeJudge.id] = {};
-                }
-                state.scores[activeJudge.id][team.id] = normalizedMap;
-                draftScores[team.id] = { ...normalizedMap };
-                submittedFlags[team.id] = true;
-                launchedAny = true;
-            }
-
-            if (launchedAny) {
-                saveStateAndBroadcast(true);
-                playConfirmBeep();
-                const syncBar = document.getElementById('isolatedSyncFeedback');
-                if (syncBar) {
-                    const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                    syncBar.textContent = `⚡ Todas as equipes foram computadas em tempo real às ${nowStr}!`;
-                }
-            }
-        }
-
-        /* =========================================================================
-           4. MODO ADMINISTRADOR: ABAS, PLACAR ANIMADO, AUDITORIA E GESTÃO
-           ========================================================================= */
-        function switchAdminTab(tabName) {
-            activeAdminTab = tabName;
-
-            document.getElementById('tabBtnStage').classList.toggle('active', tabName === 'stage');
-            document.getElementById('tabBtnMatrix').classList.toggle('active', tabName === 'matrix');
-            document.getElementById('tabBtnManage').classList.toggle('active', tabName === 'manage');
-
-            document.getElementById('adminStageView').classList.toggle('hidden', tabName !== 'stage');
-            document.getElementById('adminMatrixView').classList.toggle('hidden', tabName !== 'matrix');
-            document.getElementById('adminManageView').classList.toggle('hidden', tabName !== 'manage');
-
-            refreshAllViews(tabName === 'stage');
-        }
-
-        function toggleStrictMode(checked) {
-            state.strictMode = Boolean(checked);
-            saveStateAndBroadcast(true);
-        }
-
-        function refreshAllViews(animateStage = false) {
-            const progress = getCompletedEvaluationsCount();
-            document.getElementById('topProgressBadge').textContent = `${progress.done} / ${progress.total}`;
-            document.getElementById('roomNameText').textContent = currentRoom;
-
-            if (isJudgeIsolatedMode) {
-                renderIsolatedJudgeView();
-                return;
-            }
-
-            const strictCheckbox = document.getElementById('adminStrictModeCheckbox');
-            if (strictCheckbox) strictCheckbox.checked = state.strictMode;
-
-            updateStagePodium(animateStage);
-            renderAdminMatrixAndAudit();
-            renderAdminManagement();
-        }
-
-        function updateStagePodium(withAnimation = false) {
-            const ranked = getRankedTeams();
-            const first = ranked[0] || { name: 'Equipe 1', finalScore: -1, completedJudges: 0, totalJudges: state.judges.length };
-            const second = ranked[1] || { name: 'Equipe 2', finalScore: -1, completedJudges: 0, totalJudges: state.judges.length };
-            const third = ranked[2] || { name: 'Equipe 3', finalScore: -1, completedJudges: 0, totalJudges: state.judges.length };
-
-            const isTie = first.finalScore >= 0 && second.finalScore >= 0 && first.finalScore === second.finalScore;
-
-            document.getElementById('PrimeiroBadge').textContent = isTie
-                ? '⚡ EMPATE NA LIDERANÇA'
-                : (first.finalScore >= 0 ? '👑 1º LUGAR' : '👑 LÍDER DO PLACAR');
-            document.getElementById('PrimeiroNome').textContent = first.name;
-            document.getElementById('PrimeiroPontos').textContent = formatBR(first.finalScore);
-            document.getElementById('PrimeiroSub').textContent = first.finalScore < 0
-                ? `Aguardando (${first.completedJudges}/${first.totalJudges} jurados)`
-                : `Média (${first.completedJudges}/${first.totalJudges} jurados completos)`;
-
-            document.getElementById('SegundoNome').textContent = second.name;
-            document.getElementById('SegundoPontos').textContent = formatBR(second.finalScore);
-            document.getElementById('SegundoSub').textContent = second.finalScore < 0
-                ? `Aguardando (${second.completedJudges}/${second.totalJudges} jurados)`
-                : `Média (${second.completedJudges}/${second.totalJudges} jurados completos)`;
-
-            document.getElementById('TerceiroNome').textContent = third.name;
-            document.getElementById('TerceiroPontos').textContent = formatBR(third.finalScore);
-            document.getElementById('TerceiroSub').textContent = third.finalScore < 0
-                ? `Aguardando (${third.completedJudges}/${third.totalJudges} jurados)`
-                : `Média (${third.completedJudges}/${third.totalJudges} jurados completos)`;
-
-            if (withAnimation) {
-                ['podiumSlot1', 'podiumSlot2', 'podiumSlot3'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (!el) return;
-                    el.classList.remove('animate-podium-pop');
-                    void el.offsetWidth;
-                    el.classList.add('animate-podium-pop');
-                });
-                if (first.finalScore >= 0) {
-                    burstConfetti(70);
-                }
-            }
-        }
-
-        function renderAdminMatrixAndAudit() {
-            // 1. Status de cada jurado
-            const statusGrid = document.getElementById('adminJudgesStatusGrid');
-            statusGrid.innerHTML = state.judges.map(j => {
-                let completedTeams = 0;
-                state.teams.forEach(t => {
-                    if (isCriterionMapComplete(state.scores[j.id] && state.scores[j.id][t.id])) {
-                        completedTeams++;
-                    }
-                });
-                const allDone = state.teams.length > 0 && completedTeams === state.teams.length;
-                const link = buildJudgeLink(j.id);
-
-                return `
-                    <div class="judge-status-card ${allDone ? 'done' : ''}">
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                            <strong style="font-size:15px; color:#0f172a;">${escapeHtml(j.name)}</strong>
-                            <span class="badge-status ${allDone ? 'badge-computed' : 'badge-pending'}" style="color:#0f172a; background:${allDone ? '#34d399' : '#fef3c7'};">
-                                ${completedTeams} / ${state.teams.length} equipes
-                            </span>
-                        </div>
-                        <div style="font-size:11px; color:#475569; word-break:break-all;">
-                            Link: <code>${escapeHtml(link)}</code>
-                        </div>
-                        <div style="display:flex; gap:6px; margin-top:2px;">
-                            <button type="button" class="btn-sm btn-sm-blue" onclick="copyToClipboard('${escapeJs(link)}')">
-                                <span>📋 Copiar Link</span>
-                            </button>
-                            <a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="btn-sm btn-sm-amber" style="text-decoration:none;">
-                                <span>↗ Abrir</span>
-                            </a>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            // 2. Médias por critério e total consolidado por equipe
-            const ranked = getRankedTeams();
-            const summaryBody = document.getElementById('adminTeamsSummaryBody');
-            summaryBody.innerHTML = ranked.map((t, idx) => {
-                const posLabel = t.finalScore < 0 ? '—' : `${idx + 1}º`;
-                const fmtAvg = (k) => {
-                    const v = t.criterionAverages[k];
-                    return v === null || v === undefined ? '—' : v.toFixed(1).replace('.', ',');
-                };
-
-                return `
-                    <tr>
-                        <td>${posLabel}</td>
-                        <td>${escapeHtml(t.name)}</td>
-                        <td>${fmtAvg('criatividade')}</td>
-                        <td>${fmtAvg('tema')}</td>
-                        <td>${fmtAvg('participacao')}</td>
-                        <td>${fmtAvg('apresentacao')}</td>
-                        <td>${fmtAvg('animacao')}</td>
-                        <td>${t.completedJudges} / ${t.totalJudges}</td>
-                        <td style="color:#0b2972; font-weight:900;">${formatBR(t.finalScore)}</td>
-                    </tr>
-                `;
-            }).join('');
-
-            // 3. Detalhamento Jurado x Equipe x Critérios
-            const matrixBody = document.getElementById('adminDetailedMatrixBody');
-            const rows = [];
-
-            state.judges.forEach(j => {
-                state.teams.forEach(t => {
-                    const map = (state.scores[j.id] && state.scores[j.id][t.id]) || createEmptyCriterionMap();
-                    const complete = isCriterionMapComplete(map);
-                    const total = sumCriterionMap(map);
-                    const hasAny = CRITERIA.some(c => map[c.key] !== null && map[c.key] !== undefined);
-
-                    const fmtCell = (k) => {
-                        const v = map[k];
-                        return (v === null || v === undefined) ? '—' : Number(v).toFixed(1).replace('.', ',');
-                    };
-
-                    const statusBadge = complete
-                        ? '<span style="background:#dcfce7; color:#166534; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800;">✓ Enviada</span>'
-                        : (hasAny
-                            ? '<span style="background:#fef9c3; color:#854d0e; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800;">Parcial</span>'
-                            : '<span style="background:#f1f5f9; color:#64748b; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800;">Pendente</span>');
-
-                    rows.push(`
-                        <tr>
-                            <td>${escapeHtml(j.name)}</td>
-                            <td>${escapeHtml(t.name)}</td>
-                            <td>${fmtCell('criatividade')}</td>
-                            <td>${fmtCell('tema')}</td>
-                            <td>${fmtCell('participacao')}</td>
-                            <td>${fmtCell('apresentacao')}</td>
-                            <td>${fmtCell('animacao')}</td>
-                            <td>${hasAny ? total.toFixed(1).replace('.', ',') : '—'}</td>
-                            <td>${statusBadge}</td>
-                        </tr>
-                    `);
-                });
-            });
-
-            matrixBody.innerHTML = rows.join('');
-        }
-
-        function renderAdminManagement() {
-            document.getElementById('manageJudgesCount').textContent = state.judges.length;
-            document.getElementById('manageTeamsCount').textContent = state.teams.length;
-
-            const judgesList = document.getElementById('manageJudgesList');
-            judgesList.innerHTML = state.judges.map(j => {
-                const link = buildJudgeLink(j.id);
-                return `
-                    <div class="manage-item-row">
-                        <div style="display:flex; flex-direction:column; gap:4px; flex:1; min-width:190px;">
-                            <input
-                                type="text"
-                                class="inline-input"
-                                value="${escapeHtml(j.name)}"
-                                onchange="renameJudge('${escapeJs(j.id)}', this.value)"
-                            />
-                            <span style="font-size:11px; color:#64748b; word-break:break-all;">${escapeHtml(link)}</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <button type="button" class="btn-sm btn-sm-blue" onclick="copyToClipboard('${escapeJs(link)}')">
-                                <span>🔗 Copiar Link</span>
-                            </button>
-                            <button type="button" class="btn-sm btn-sm-red" onclick="removeJudge('${escapeJs(j.id)}')" title="Excluir jurado">
-                                <span>✕</span>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            const teamsList = document.getElementById('manageTeamsList');
-            teamsList.innerHTML = state.teams.map(t => `
-                <div class="manage-item-row">
-                    <input
-                        type="text"
-                        class="inline-input"
-                        style="flex:1; min-width:180px;"
-                        value="${escapeHtml(t.name)}"
-                        onchange="renameTeam('${escapeJs(t.id)}', this.value)"
-                    />
-                    <button type="button" class="btn-sm btn-sm-red" onclick="removeTeam('${escapeJs(t.id)}')" title="Excluir equipe">
-                        <span>✕ Excluir</span>
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function addJudge() {
-            const input = document.getElementById('newJudgeNameInput');
-            const rawName = (input.value || '').trim();
-            const nextNum = state.judges.length + 1;
-            const name = rawName || `Jurado ${nextNum}`;
-            const id = 'j' + Date.now().toString(36).slice(-4) + nextNum;
-
-            state.judges.push({ id, name });
-            state.scores[id] = {};
-            state.teams.forEach(t => {
-                state.scores[id][t.id] = createEmptyCriterionMap();
-            });
-
-            input.value = '';
-            saveStateAndBroadcast(false);
-        }
-
-        function renameJudge(judgeId, newName) {
-            const trimmed = (newName || '').trim();
-            if (!trimmed) return;
-            const target = state.judges.find(j => j.id === judgeId);
-            if (target) {
-                target.name = trimmed;
-                saveStateAndBroadcast(false);
-            }
-        }
-
-        function removeJudge(judgeId) {
-            if (state.judges.length <= 1) {
-                showInlineRoomMessage('É necessário manter ao menos 1 jurado.');
-                return;
-            }
-            state.judges = state.judges.filter(j => j.id !== judgeId);
-            delete state.scores[judgeId];
-            saveStateAndBroadcast(true);
-        }
-
-        function addTeam() {
-            const input = document.getElementById('newTeamNameInput');
-            const rawName = (input.value || '').trim();
-            const nextNum = state.teams.length + 1;
-            const name = rawName || `Equipe ${nextNum}`;
-            const id = 'e' + Date.now().toString(36).slice(-4) + nextNum;
-
-            state.teams.push({ id, name });
-            state.judges.forEach(j => {
-                if (!state.scores[j.id]) state.scores[j.id] = {};
-                state.scores[j.id][id] = createEmptyCriterionMap();
-            });
-
-            input.value = '';
-            saveStateAndBroadcast(false);
-        }
-
-        function renameTeam(teamId, newName) {
-            const trimmed = (newName || '').trim();
-            if (!trimmed) return;
-            const target = state.teams.find(t => t.id === teamId);
-            if (target) {
-                target.name = trimmed;
-                saveStateAndBroadcast(false);
-            }
-        }
-
-        function removeTeam(teamId) {
-            if (state.teams.length <= 1) {
-                showInlineRoomMessage('É necessário manter ao menos 1 equipe.');
-                return;
-            }
-            state.teams = state.teams.filter(t => t.id !== teamId);
-            state.judges.forEach(j => {
-                if (state.scores[j.id]) {
-                    delete state.scores[j.id][teamId];
-                }
-            });
-            saveStateAndBroadcast(true);
-        }
-
-        function applyRoomChange() {
-            const input = document.getElementById('roomCodeInput');
-            const nextRoom = (input.value || '').trim().replace(/\s+/g, '-').toLowerCase();
-            if (!nextRoom) return;
-
-            currentRoom = nextRoom;
-            const nextUrl = new URL(window.location.href);
-            nextUrl.searchParams.set('sala', currentRoom);
-            window.history.replaceState({}, '', nextUrl.toString());
-
-            setupBroadcastChannel();
-            loadStateFromStorage(true);
-            refreshAllViews(true);
-            showInlineRoomMessage(`Sala ativa: ${currentRoom}`);
-        }
-
-        function showInlineRoomMessage(msg) {
-            const el = document.getElementById('roomSwitchFeedback');
-            if (el) {
-                el.textContent = msg;
-                setTimeout(() => {
-                    if (el.textContent === msg) el.textContent = '';
-                }, 3500);
-            }
-        }
-
-        function buildJudgeLink(judgeId) {
-            const base = new URL(window.location.href);
-            base.searchParams.set('sala', currentRoom);
-            base.searchParams.set('jurado', judgeId);
-            return base.toString();
-        }
-
-        function openJudgePreviewWindow() {
-            const firstJudge = state.judges[0];
-            if (!firstJudge) return;
-            const link = buildJudgeLink(firstJudge.id);
-            window.open(link, '_blank', 'noopener');
-        }
-
-        function copyToClipboard(text) {
-            const temp = document.createElement('textarea');
-            temp.value = text;
-            temp.setAttribute('readonly', '');
-            temp.style.position = 'fixed';
-            temp.style.left = '-9999px';
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showInlineRoomMessage('Link copiado para a área de transferência!');
-            } catch (e) {}
-            document.body.removeChild(temp);
-        }
-
-        function fillSampleVotes() {
-            const samplePresets = [
-                { criatividade: 24, tema: 25, participacao: 19, apresentacao: 19, animacao: 10 },
-                { criatividade: 22, tema: 23, participacao: 18, apresentacao: 18, animacao: 9 },
-                { criatividade: 20, tema: 21, participacao: 17, apresentacao: 16, animacao: 8 }
-            ];
-
-            state.judges.forEach((j, jIdx) => {
-                state.teams.forEach((t, tIdx) => {
-                    const base = samplePresets[tIdx % samplePresets.length];
-                    const delta = (jIdx % 2 === 0) ? 0.5 : -0.5;
-                    state.scores[j.id][t.id] = {
-                        criatividade: clampCriterion(base.criatividade + delta, 25),
-                        tema: clampCriterion(base.tema, 25),
-                        participacao: clampCriterion(base.participacao + delta, 20),
-                        apresentacao: clampCriterion(base.apresentacao, 20),
-                        animacao: clampCriterion(base.animacao + (jIdx === 0 ? 0.5 : 0), 10)
-                    };
-                });
-            });
-
-            saveStateAndBroadcast(true);
-            playConfirmBeep();
-        }
-
-        function resetAllScores() {
-            state.judges.forEach(j => {
-                state.scores[j.id] = {};
-                state.teams.forEach(t => {
-                    state.scores[j.id][t.id] = createEmptyCriterionMap();
-                });
-            });
-            saveStateAndBroadcast(false);
-        }
-
-        /* =========================================================================
-           5. MODAL REVELAR GRANDE CAMPEÃ
-           ========================================================================= */
-        function openChampionReveal() {
-            const ranked = getRankedTeams();
-            const first = ranked[0];
-            const second = ranked[1];
-
-            const emojiEl = document.getElementById('championEmoji');
-            const headlineEl = document.getElementById('championHeadline');
-            const nameEl = document.getElementById('championName');
-            const scoreEl = document.getElementById('championScore');
-            const breakdownEl = document.getElementById('championBreakdown');
-
-            if (!first || first.finalScore < 0) {
-                emojiEl.textContent = '⏳';
-                headlineEl.textContent = 'STATUS DA APURAÇÃO';
-                nameEl.textContent = 'AGUARDANDO AVALIAÇÕES';
-                scoreEl.textContent = '00,0 PONTOS';
-                breakdownEl.classList.add('hidden');
-            } else if (second && second.finalScore >= 0 && first.finalScore === second.finalScore) {
-                emojiEl.textContent = '⚡🏆⚡';
-                headlineEl.textContent = 'TEMOS UM EMPATE NA LIDERANÇA!';
-                nameEl.textContent = `${first.name} & ${second.name}`;
-                scoreEl.textContent = formatBR(first.finalScore).toUpperCase();
-                breakdownEl.classList.add('hidden');
-                burstConfetti(160);
-                playFanfare();
-            } else {
-                emojiEl.textContent = '🏆';
-                headlineEl.textContent = 'E A GRANDE CAMPEÃ É...';
-                nameEl.textContent = first.name;
-                scoreEl.textContent = formatBR(first.finalScore).toUpperCase();
-
-                breakdownEl.classList.remove('hidden');
-                breakdownEl.innerHTML = CRITERIA.map(c => {
-                    const avg = first.criterionAverages[c.key];
-                    const str = (avg === null || avg === undefined) ? '—' : avg.toFixed(1).replace('.', ',');
-                    return `
-                        <div class="breakdown-item">
-                            <div style="font-size:11px; font-weight:800; color:#bfdbfe;">${c.icon} ${c.label}</div>
-                            <div style="font-size:16px; font-weight:900; color:#fde047; margin-top:2px;">${str} <span style="font-size:10px; color:#94a3b8;">/ ${c.max}</span></div>
-                        </div>
-                    `;
-                }).join('');
-
-                burstConfetti(200);
-                playFanfare();
-            }
-
-            document.getElementById('championModal').classList.remove('hidden');
-        }
-
-        function closeChampionReveal() {
-            document.getElementById('championModal').classList.add('hidden');
-        }
-
-        /* =========================================================================
-           6. ÁUDIO SINTETIZADO (TONE.JS) & CONFETES NO CANVAS
-           ========================================================================= */
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            const icon = soundEnabled ? '🔊' : '🔇';
-            const s1 = document.getElementById('soundIcon');
-            const s2 = document.getElementById('judgeSoundIcon');
-            if (s1) s1.textContent = icon;
-            if (s2) s2.textContent = icon;
-        }
-
-        async function playConfirmBeep() {
-            if (!soundEnabled || typeof Tone === 'undefined') return;
-            try {
-                await Tone.start();
-                const synth = new Tone.PolySynth(Tone.Synth).toDestination();
-                synth.volume.value = -9;
-                const now = Tone.now();
-                synth.triggerAttackRelease('E5', '16n', now);
-                synth.triggerAttackRelease('A5', '8n', now + 0.08);
-            } catch (e) {}
-        }
-
-        async function playFanfare() {
-            if (!soundEnabled || typeof Tone === 'undefined') return;
-            try {
-                await Tone.start();
-                const synth = new Tone.PolySynth(Tone.Synth, {
-                    oscillator: { type: 'triangle' }
-                }).toDestination();
-                synth.volume.value = -6;
-                const now = Tone.now();
-                synth.triggerAttackRelease(['G4', 'B4', 'D5'], '8n', now);
-                synth.triggerAttackRelease(['G4', 'B4', 'D5'], '8n', now + 0.18);
-                synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '2n', now + 0.36);
-            } catch (e) {}
-        }
-
-        const confettiCanvas = document.getElementById('confettiCanvas');
-        const confettiCtx = confettiCanvas.getContext('2d');
-        let confettiList = [];
-        const confettiColors = ['#fde047', '#38bdf8', '#f43f5e', '#34d399', '#c084fc', '#ffffff'];
-        const musicNotes = ['♪', '♫', '★'];
-
-        function resizeConfettiCanvas() {
-            confettiCanvas.width = window.innerWidth;
-            confettiCanvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeConfettiCanvas);
-        resizeConfettiCanvas();
-
-        function makeConfettiParticle(burst = false) {
-            const isNote = Math.random() < 0.24;
-            return {
-                x: burst ? confettiCanvas.width / 2 + (Math.random() - 0.5) * 280 : Math.random() * confettiCanvas.width,
-                y: burst ? confettiCanvas.height * 0.45 : -20 - Math.random() * confettiCanvas.height,
-                vx: burst ? (Math.random() - 0.5) * 15 : (Math.random() - 0.5) * 1.4,
-                vy: burst ? -Math.random() * 13 - 3 : Math.random() * 1.9 + 1.0,
-                size: isNote ? Math.random() * 12 + 14 : Math.random() * 8 + 5,
-                color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
-                angle: Math.random() * 360,
-                vAngle: (Math.random() - 0.5) * 7,
-                isNote,
-                note: musicNotes[Math.floor(Math.random() * musicNotes.length)],
-                burst,
-                alpha: 1
-            };
-        }
-
-        for (let i = 0; i < 36; i++) {
-            confettiList.push(makeConfettiParticle(false));
-        }
-
-        function burstConfetti(qty = 90) {
-            for (let i = 0; i < qty; i++) {
-                confettiList.push(makeConfettiParticle(true));
-            }
-        }
-
-        function tickConfetti() {
-            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-
-            for (let i = confettiList.length - 1; i >= 0; i--) {
-                const p = confettiList[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.angle += p.vAngle;
-
-                if (p.burst) {
-                    p.vy += 0.34;
-                    p.vx *= 0.98;
-                    p.alpha -= 0.008;
-                }
-
-                confettiCtx.save();
-                confettiCtx.translate(p.x, p.y);
-                confettiCtx.rotate((p.angle * Math.PI) / 180);
-                confettiCtx.globalAlpha = Math.max(0, p.alpha);
-                confettiCtx.fillStyle = p.color;
-
-                if (p.isNote) {
-                    confettiCtx.font = `bold ${p.size}px Fredoka, sans-serif`;
-                    confettiCtx.fillText(p.note, 0, 0);
-                } else {
-                    confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-                }
-                confettiCtx.restore();
-
-                if (!p.burst && p.y > confettiCanvas.height + 30) {
-                    p.y = -20;
-                    p.x = Math.random() * confettiCanvas.width;
-                } else if (p.burst && (p.y > confettiCanvas.height + 50 || p.alpha <= 0)) {
-                    confettiList.splice(i, 1);
-                }
-            }
-
-            requestAnimationFrame(tickConfetti);
-        }
-
-        function initMarqueeBulbs() {
-            const top = document.getElementById('bulbsTop');
-            const bottom = document.getElementById('bulbsBottom');
-            if (!top || !bottom) return;
-            for (let i = 0; i < 16; i++) {
-                const b1 = document.createElement('span');
-                b1.className = 'bulb';
-                b1.style.animationDelay = `${(i % 4) * 0.22}s`;
-                top.appendChild(b1);
-
-                const b2 = document.createElement('span');
-                b2.className = 'bulb';
-                b2.style.animationDelay = `${((i + 2) % 4) * 0.22}s`;
-                bottom.appendChild(b2);
-            }
-        }
-
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function escapeJs(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/\\/g, '\\\\')
-                .replace(/'/g, "\\'");
-        }
-
-        /* =========================================================================
-           7. INICIALIZAÇÃO (ISOLAÇÃO ESTRITA ENTRE MODO JURADO E MODO ADMIN)
-           ========================================================================= */
-        window.onload = function () {
-            initMarqueeBulbs();
-            setupBroadcastChannel();
-            loadStateFromStorage(true);
-
-            const roomInput = document.getElementById('roomCodeInput');
-            if (roomInput) roomInput.value = currentRoom;
-
-            if (isJudgeIsolatedMode) {
-                // Oculta completamente abas e controles do Modo Administrador
-                document.getElementById('adminNavTabs').classList.add('hidden');
-                document.getElementById('adminTopActions').classList.add('hidden');
-                document.getElementById('adminStageView').classList.add('hidden');
-                document.getElementById('adminMatrixView').classList.add('hidden');
-                document.getElementById('adminManageView').classList.add('hidden');
-
-                // Exibe exclusivamente a visão travada do jurado
-                document.getElementById('judgeTopActions').classList.remove('hidden');
-                document.getElementById('judgeIsolatedView').classList.remove('hidden');
-            } else {
-                // Modo Administrador completo
-                document.getElementById('judgeIsolatedView').classList.add('hidden');
-                document.getElementById('judgeTopActions').classList.add('hidden');
-                document.getElementById('adminNavTabs').classList.remove('hidden');
-                document.getElementById('adminTopActions').classList.remove('hidden');
-                switchAdminTab('stage');
-            }
-
-            refreshAllViews(false);
-            tickConfetti();
+        const eligible = strictMode ? count >= totalJudges && totalJudges > 0 : count > 0;
+
+        return {
+          team,
+          count,
+          totalJudges,
+          avgs,
+          finalScore: eligible ? finalScore : -1,
+          rawScore: finalScore
         };
-    </script>
+      });
+
+      results.sort((a, b) => b.finalScore - a.finalScore);
+      return results;
+    }
+
+    function recomputeAndRender(animateBump = false) {
+      const standings = computeStandings();
+      const totalExpected = state.judges.length * state.teams.length;
+      const totalReceived = Object.keys(state.votes).filter((k) => {
+        const [jId, tId] = k.split("__");
+        return state.judges.some((j) => j.id === jId) && state.teams.some((t) => t.id === tId);
+      }).length;
+
+      const progressBadge = document.getElementById("evalProgressBadge");
+      if (progressBadge) {
+        progressBadge.textContent = `Avaliações: ${totalReceived} / ${totalExpected}`;
+      }
+
+      const currentTopIds = standings.slice(0, 3).map((s) => `${s.team.id}:${s.finalScore.toFixed(1)}`);
+      const changed = JSON.stringify(currentTopIds) !== JSON.stringify(lastTopOrder);
+      lastTopOrder = currentTopIds;
+
+      for (let pos = 1; pos <= 3; pos++) {
+        const item = standings[pos - 1];
+        const colEl = document.getElementById(`podium-${pos}`);
+        const nameEl = document.getElementById(`name-${pos}`);
+        const ptsEl = document.getElementById(`pts-${pos}`);
+        const metaEl = document.getElementById(`meta-${pos}`);
+
+        if (!item) {
+          nameEl.textContent = "---";
+          ptsEl.textContent = "--";
+          metaEl.textContent = "";
+          continue;
+        }
+
+        nameEl.textContent = item.team.name;
+        metaEl.textContent = `${item.count} de ${item.totalJudges} jurados`;
+
+        if (item.finalScore < 0) {
+          ptsEl.textContent = "00,0";
+        } else {
+          animateNumber(ptsEl, item.finalScore);
+        }
+
+        if (animateBump && changed && colEl) {
+          colEl.classList.remove("bump");
+          void colEl.offsetWidth;
+          colEl.classList.add("bump");
+        }
+      }
+
+      const banner = document.getElementById("stageStatusBanner");
+      if (banner) {
+        if (totalReceived === 0) {
+          banner.textContent = "QUALIDADE TAMBÉM SE CANTA! • AGUARDANDO NOTAS DOS JURADOS";
+        } else if (totalReceived < totalExpected) {
+          banner.textContent = `VOTAÇÃO EM ANDAMENTO • ${totalReceived} DE ${totalExpected} AVALIAÇÕES COMPUTADAS`;
+        } else {
+          banner.textContent = "🎉 TODAS AS AVALIAÇÕES CONCLUÍDAS! CLIQUE EM 'REVELAR CAMPEÃ'";
+        }
+      }
+
+      const summaryBody = document.getElementById("summaryTableBody");
+      if (summaryBody) {
+        summaryBody.innerHTML = standings
+          .map((s, idx) => `
+            <tr>
+              <td><strong>${idx + 1}º</strong></td>
+              <td><strong>${escapeHtml(s.team.name)}</strong></td>
+              <td>${s.count ? s.avgs.criatividade.toFixed(1) : "--"}</td>
+              <td>${s.count ? s.avgs.tema.toFixed(1) : "--"}</td>
+              <td>${s.count ? s.avgs.participacao.toFixed(1) : "--"}</td>
+              <td>${s.count ? s.avgs.apresentacao.toFixed(1) : "--"}</td>
+              <td>${s.count ? s.avgs.animacao.toFixed(1) : "--"}</td>
+              <td><strong style="color:#fde047; font-size:1rem;">${s.count ? s.rawScore.toFixed(1) : "--"}</strong></td>
+              <td><span class="status-pill ${s.count === s.totalJudges ? "status-done" : "status-wait"}">${s.count}/${s.totalJudges}</span></td>
+            </tr>
+          `)
+          .join("");
+      }
+
+      const auditBody = document.getElementById("auditTableBody");
+      if (auditBody) {
+        let rowsHtml = "";
+        state.judges.forEach((judge) => {
+          state.teams.forEach((team) => {
+            const v = state.votes[`${judge.id}__${team.id}`];
+            rowsHtml += `
+              <tr>
+                <td><strong>${escapeHtml(judge.name)}</strong></td>
+                <td>${escapeHtml(team.name)}</td>
+                <td>${v ? Number(v.criatividade).toFixed(1) : "-"}</td>
+                <td>${v ? Number(v.tema).toFixed(1) : "-"}</td>
+                <td>${v ? Number(v.participacao).toFixed(1) : "-"}</td>
+                <td>${v ? Number(v.apresentacao).toFixed(1) : "-"}</td>
+                <td>${v ? Number(v.animacao).toFixed(1) : "-"}</td>
+                <td><strong>${v ? Number(v.total).toFixed(1) : "-"}</strong></td>
+                <td>
+                  <span class="status-pill ${v ? "status-done" : "status-wait"}">
+                    ${v ? "✓ Computado" : "Pendente"}
+                  </span>
+                </td>
+              </tr>
+            `;
+          });
+        });
+        auditBody.innerHTML = rowsHtml;
+      }
+    }
+
+    function animateNumber(el, target) {
+      const current = parseFloat(el.textContent.replace(",", ".")) || 0;
+      const start = performance.now();
+      const duration = 550;
+
+      function step(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = current + (target - current) * eased;
+        el.textContent = val.toFixed(1).replace(".", ",");
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* ==========================================================================
+       6. JUDGE & TEAM MANAGEMENT + CLEAN SHARE LINKS (CREDENTIALS ALREADY EMBEDDED)
+       ========================================================================== */
+    function buildJudgeShareUrl(judgeId) {
+      const url = new URL(window.location.href.split("?")[0]);
+      url.searchParams.set("sala", state.sala);
+      url.searchParams.set("jurado", judgeId);
+
+      const cfgPayload = btoa(unescape(encodeURIComponent(JSON.stringify({
+        j: state.judges,
+        t: state.teams
+      }))));
+      url.searchParams.set("cfg", cfgPayload);
+      return url.toString();
+    }
+
+    function renderManageLists() {
+      const jList = document.getElementById("judgesManageList");
+      if (jList) {
+        jList.innerHTML = state.judges
+          .map(
+            (j) => `
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px; background:rgba(255,255,255,0.05); border-radius:10px; margin-bottom:8px;">
+              <input type="text" class="input-ctrl" style="max-width:190px; padding:6px 10px;" value="${escapeHtml(j.name)}"
+                onchange="renameJudge('${j.id}', this.value)" />
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="copyJudgeLink('${j.id}')">🔗 Copiar Link</button>
+                <button class="btn btn-secondary btn-sm" onclick="shareWhatsApp('${j.id}')">📲 WhatsApp</button>
+                <button class="btn btn-danger btn-sm" onclick="removeJudge('${j.id}')">✖</button>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      const tList = document.getElementById("teamsManageList");
+      if (tList) {
+        tList.innerHTML = state.teams
+          .map(
+            (t) => `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px; background:rgba(255,255,255,0.05); border-radius:10px; margin-bottom:8px;">
+              <input type="text" class="input-ctrl" style="padding:6px 10px;" value="${escapeHtml(t.name)}"
+                onchange="renameTeam('${t.id}', this.value)" />
+              <button class="btn btn-danger btn-sm" onclick="removeTeam('${t.id}')">✖ Excluir</button>
+            </div>
+          `
+          )
+          .join("");
+      }
+    }
+
+    function addJudge() {
+      const input = document.getElementById("newJudgeName");
+      const name = input.value.trim();
+      if (!name) return;
+      state.judges.push({ id: "j" + Date.now().toString(36), name });
+      input.value = "";
+      persistLocalState();
+      renderManageLists();
+      recomputeAndRender();
+      showToast(`Jurado "${name}" adicionado!`);
+    }
+
+    function renameJudge(id, newName) {
+      const j = state.judges.find((item) => item.id === id);
+      if (j && newName.trim()) {
+        j.name = newName.trim();
+        persistLocalState();
+        recomputeAndRender();
+      }
+    }
+
+    function removeJudge(id) {
+      if (state.judges.length <= 1) {
+        showToast("Mantenha pelo menos 1 jurado.");
+        return;
+      }
+      state.judges = state.judges.filter((j) => j.id !== id);
+      persistLocalState();
+      renderManageLists();
+      recomputeAndRender();
+    }
+
+    function addTeam() {
+      const input = document.getElementById("newTeamName");
+      const name = input.value.trim();
+      if (!name) return;
+      state.teams.push({ id: "e" + Date.now().toString(36), name });
+      input.value = "";
+      persistLocalState();
+      renderManageLists();
+      recomputeAndRender();
+      showToast(`Equipe "${name}" adicionada!`);
+    }
+
+    function renameTeam(id, newName) {
+      const t = state.teams.find((item) => item.id === id);
+      if (t && newName.trim()) {
+        t.name = newName.trim();
+        persistLocalState();
+        recomputeAndRender();
+      }
+    }
+
+    function removeTeam(id) {
+      if (state.teams.length <= 1) {
+        showToast("Mantenha pelo menos 1 equipe.");
+        return;
+      }
+      state.teams = state.teams.filter((t) => t.id !== id);
+      persistLocalState();
+      renderManageLists();
+      recomputeAndRender();
+    }
+
+    function copyJudgeLink(judgeId) {
+      const link = buildJudgeShareUrl(judgeId);
+      navigator.clipboard.writeText(link).then(() => {
+        showToast("🔗 Link exclusivo do jurado copiado!");
+      });
+    }
+
+    function shareWhatsApp(judgeId) {
+      const judge = state.judges.find((j) => j.id === judgeId);
+      const link = buildJudgeShareUrl(judgeId);
+      const msg = encodeURIComponent(
+        `🎤 *Paródia da Qualidade — Cédula de Votação*\nOlá, *${judge?.name || "Jurado"}*! Acesse seu link exclusivo para lançar suas notas ao vivo:\n${link}`
+      );
+      window.open(`https://wa.me/?text=${msg}`, "_blank");
+    }
+
+    async function clearAllVotes() {
+      if (!confirm("Deseja realmente apagar todos os votos desta sala?")) return;
+      if (supabaseClient) {
+        await supabaseClient.from("votos_parodia").delete().eq("sala", state.sala);
+      }
+      state.votes = {};
+      persistLocalState();
+      recomputeAndRender();
+      showToast("Todos os votos da sala foram zerados.");
+    }
+
+    /* ==========================================================================
+       7. UI HELPERS, CHAMPION REVEAL & CONFETTI
+       ========================================================================== */
+    function switchTab(tabId) {
+      document.querySelectorAll(".view-section").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      document.querySelector(`[data-tab="${tabId}"]`).classList.add("active");
+    }
+
+    function toggleSqlModal() {
+      const box = document.getElementById("sqlBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    function copySql() {
+      navigator.clipboard.writeText(document.getElementById("sqlCode").textContent);
+      showToast("SQL copiado para a área de transferência!");
+    }
+
+    function openReveal() {
+      const standings = computeStandings().filter((s) => s.finalScore >= 0);
+      const subEl = document.getElementById("revealSubtitle");
+      const nameEl = document.getElementById("revealWinnerName");
+      const scoreEl = document.getElementById("revealWinnerScore");
+
+      if (!standings.length) {
+        subEl.textContent = "PLACAR EM PREPARAÇÃO";
+        nameEl.textContent = "AGUARDANDO AVALIAÇÕES";
+        scoreEl.textContent = "-- PONTOS";
+      } else if (
+        standings.length > 1 &&
+        Math.abs(standings[0].finalScore - standings[1].finalScore) < 0.001
+      ) {
+        subEl.textContent = "TEMOS UM EMPATE NA LIDERANÇA!";
+        nameEl.textContent = `${standings[0].team.name} & ${standings[1].team.name}`;
+        scoreEl.textContent = `${standings[0].finalScore.toFixed(1).replace(".", ",")} PONTOS`;
+        burstConfetti();
+      } else {
+        subEl.textContent = "E A GRANDE CAMPEÃ É...";
+        nameEl.textContent = standings[0].team.name;
+        scoreEl.textContent = `${standings[0].finalScore.toFixed(1).replace(".", ",")} PONTOS`;
+        burstConfetti();
+      }
+
+      document.getElementById("revealOverlay").classList.add("active");
+    }
+
+    function closeReveal() {
+      document.getElementById("revealOverlay").classList.remove("active");
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.add("show");
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.remove("show"), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+
+    /* Confetti Engine */
+    let confettiParticles = [];
+    function initConfettiCanvas() {
+      const canvas = document.getElementById("confettiCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+      resize();
+      window.addEventListener("resize", resize);
+
+      const colors = ["#fde047", "#38bdf8", "#00d4b2", "#f43f5e", "#a855f7"];
+      for (let i = 0; i < 42; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 4 + Math.random() * 5,
+          dx: -1 + Math.random() * 2,
+          dy: 0.9 + Math.random() * 1.8,
+          color: colors[i % colors.length],
+          tilt: Math.random() * Math.PI
+        });
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach((p) => {
+          p.x += p.dx;
+          p.y += p.dy;
+          p.tilt += 0.05;
+          if (p.y > canvas.height) {
+            p.y = -10;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.tilt);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+          ctx.restore();
+        });
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function burstConfetti() {
+      confettiParticles.forEach((p) => {
+        p.y = Math.random() * (window.innerHeight * 0.45);
+        p.dy = 2.2 + Math.random() * 2.8;
+      });
+    }
+  </script>
 </body>
 </html>

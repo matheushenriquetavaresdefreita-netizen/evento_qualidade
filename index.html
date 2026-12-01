@@ -910,18 +910,18 @@
       <div class="panel-header">
         <div>
           <div class="panel-title">🔌 Conexão Supabase Postgres Realtime</div>
-          <div style="font-size:0.84rem; color:var(--text-muted);">Cole a URL e a Publishable/Anon Key do seu projeto Supabase (elas são embutidas automaticamente nos links dos jurados!)</div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">Suas credenciais já estão embutidas diretamente no código para acesso sem login</div>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="form-group">
-          <label>Supabase Project URL (ex.: https://xyz.supabase.co)</label>
+          <label>Supabase Project URL</label>
           <input type="text" class="input-ctrl" id="sbUrlInput" placeholder="https://seu-projeto.supabase.co" />
         </div>
         <div class="form-group">
-          <label>Supabase Publishable / Anon Key</label>
-          <input type="text" class="input-ctrl" id="sbKeyInput" placeholder="sb_publishable_... ou eyJhbGciOi..." />
+          <label>Supabase Anon Public Key</label>
+          <input type="text" class="input-ctrl" id="sbKeyInput" placeholder="sb_publishable_..." />
         </div>
       </div>
 
@@ -1046,10 +1046,10 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
 
   <script>
     /* ==========================================================================
-       1. EMBEDDED DEFAULT CONFIG (OPTIONAL: PASTE YOUR SUPABASE KEYS HERE ONCE)
+       1. CREDENCIAIS SUPABASE EMBUTIDAS (ACESSO DIRETO SEM LOGIN)
        ========================================================================== */
-    const DEFAULT_SUPABASE_URL = "";
-    const DEFAULT_SUPABASE_ANON_KEY = "";
+    const DEFAULT_SUPABASE_URL = "https://idiejpihqjercgkbiwme.supabase.co";
+    const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_phBVBp-crTj8Dsq5sKvUkA_CAi9EvOh";
 
     const CRITERIA = [
       { key: "criatividade", label: "Criatividade e letra", max: 25 },
@@ -1060,8 +1060,8 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
     ];
 
     let state = {
-      sbUrl: "",
-      sbKey: "",
+      sbUrl: DEFAULT_SUPABASE_URL,
+      sbKey: DEFAULT_SUPABASE_ANON_KEY,
       sala: "parodia-qualidade-2026",
       judges: [
         { id: "j1", name: "Jurado 1" },
@@ -1114,7 +1114,7 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
     });
 
     function loadConfigFromUrlAndStorage() {
-      const saved = localStorage.getItem("parodia_sb_state_v1");
+      const saved = localStorage.getItem("parodia_sb_state_v2");
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -1122,8 +1122,8 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
         } catch (e) {}
       }
 
-      if (!state.sbUrl && DEFAULT_SUPABASE_URL) state.sbUrl = DEFAULT_SUPABASE_URL;
-      if (!state.sbKey && DEFAULT_SUPABASE_ANON_KEY) state.sbKey = DEFAULT_SUPABASE_ANON_KEY;
+      if (!state.sbUrl) state.sbUrl = DEFAULT_SUPABASE_URL;
+      if (!state.sbKey) state.sbKey = DEFAULT_SUPABASE_ANON_KEY;
 
       const params = new URLSearchParams(window.location.search);
       let urlChangedConfig = false;
@@ -1146,21 +1146,26 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
     }
 
     function persistLocalState() {
-      localStorage.setItem("parodia_sb_state_v1", JSON.stringify({
-        sbUrl: state.sbUrl,
-        sbKey: state.sbKey,
-        sala: state.sala,
-        judges: state.judges,
-        teams: state.teams,
-        votes: state.votes
-      }));
+      try {
+        localStorage.setItem("parodia_sb_state_v2", JSON.stringify({
+          sbUrl: state.sbUrl,
+          sbKey: state.sbKey,
+          sala: state.sala,
+          judges: state.judges,
+          teams: state.teams,
+          votes: state.votes
+        }));
+      } catch (e) {}
     }
 
     /* ==========================================================================
-       3. SUPABASE POSTGRES REALTIME CONNECTION
+       3. SUPABASE POSTGRES REALTIME CONNECTION (ANÔNIMO / SEM SESSÃO DE LOGIN)
        ========================================================================== */
     async function connectSupabase() {
-      if (!state.sbUrl || !state.sbKey) {
+      const url = (state.sbUrl || DEFAULT_SUPABASE_URL).trim();
+      const key = (state.sbKey || DEFAULT_SUPABASE_ANON_KEY).trim();
+
+      if (!url || !key) {
         updateConnStatus(false, "Configure URL e Key na aba ⚙️");
         return;
       }
@@ -1170,7 +1175,14 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
           await supabaseClient.removeChannel(realtimeChannel);
         }
 
-        supabaseClient = window.supabase.createClient(state.sbUrl.trim(), state.sbKey.trim());
+        supabaseClient = window.supabase.createClient(url, key, {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+          }
+        });
+
         await fetchAllVotes(false);
 
         realtimeChannel = supabaseClient
@@ -1263,8 +1275,8 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
     }
 
     function saveSupabaseConfig() {
-      state.sbUrl = document.getElementById("sbUrlInput").value.trim();
-      state.sbKey = document.getElementById("sbKeyInput").value.trim();
+      state.sbUrl = document.getElementById("sbUrlInput").value.trim() || DEFAULT_SUPABASE_URL;
+      state.sbKey = document.getElementById("sbKeyInput").value.trim() || DEFAULT_SUPABASE_ANON_KEY;
       state.sala = document.getElementById("roomInput").value.trim() || "parodia-qualidade-2026";
       persistLocalState();
       renderManageLists();
@@ -1379,7 +1391,10 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
 
     async function submitTeamVote(teamId) {
       if (!supabaseClient) {
-        showToast("⚠️ Link sem credenciais do Supabase. Peça um novo link ao administrador.");
+        await connectSupabase();
+      }
+      if (!supabaseClient) {
+        showToast("⚠️ Erro de conexão com o banco.");
         return;
       }
 
@@ -1419,7 +1434,7 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
 
       if (error) {
         console.error(error);
-        showToast("❌ Falha ao enviar nota. Verifique sua internet.");
+        showToast("❌ Falha ao enviar nota: " + (error.message || "verifique sua internet"));
         if (btn) {
           btn.disabled = false;
           btn.textContent = "🚀 Tentar Novamente";
@@ -1500,7 +1515,6 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
         progressBadge.textContent = `Avaliações: ${totalReceived} / ${totalExpected}`;
       }
 
-      // Update Top 3 Podium
       const currentTopIds = standings.slice(0, 3).map((s) => `${s.team.id}:${s.finalScore.toFixed(1)}`);
       const changed = JSON.stringify(currentTopIds) !== JSON.stringify(lastTopOrder);
       lastTopOrder = currentTopIds;
@@ -1535,7 +1549,6 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
         }
       }
 
-      // Update Stage Footer Banner
       const banner = document.getElementById("stageStatusBanner");
       if (banner) {
         if (totalReceived === 0) {
@@ -1547,7 +1560,6 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
         }
       }
 
-      // Render Consolidated Table
       const summaryBody = document.getElementById("summaryTableBody");
       if (summaryBody) {
         summaryBody.innerHTML = standings
@@ -1567,7 +1579,6 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
           .join("");
       }
 
-      // Render Individual Judge Audit Table
       const auditBody = document.getElementById("auditTableBody");
       if (auditBody) {
         let rowsHtml = "";
@@ -1613,14 +1624,12 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
     }
 
     /* ==========================================================================
-       6. JUDGE & TEAM MANAGEMENT + SELF-CONTAINED SHARE LINKS
+       6. JUDGE & TEAM MANAGEMENT + CLEAN SHARE LINKS (CREDENTIALS ALREADY EMBEDDED)
        ========================================================================== */
     function buildJudgeShareUrl(judgeId) {
       const url = new URL(window.location.href.split("?")[0]);
       url.searchParams.set("sala", state.sala);
       url.searchParams.set("jurado", judgeId);
-      if (state.sbUrl) url.searchParams.set("u", state.sbUrl);
-      if (state.sbKey) url.searchParams.set("k", state.sbKey);
 
       const cfgPayload = btoa(unescape(encodeURIComponent(JSON.stringify({
         j: state.judges,

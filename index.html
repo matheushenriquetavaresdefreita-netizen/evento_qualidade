@@ -910,7 +910,7 @@
       <div class="panel-header">
         <div>
           <div class="panel-title">🔌 Conexão Supabase Postgres Realtime</div>
-          <div style="font-size:0.84rem; color:var(--text-muted);">Cole a URL e a Anon Key do seu projeto Supabase (elas também são embutidas automaticamente nos links dos jurados!)</div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">Cole a URL e a Publishable/Anon Key do seu projeto Supabase (elas são embutidas automaticamente nos links dos jurados!)</div>
         </div>
       </div>
 
@@ -920,8 +920,8 @@
           <input type="text" class="input-ctrl" id="sbUrlInput" placeholder="https://seu-projeto.supabase.co" />
         </div>
         <div class="form-group">
-          <label>Supabase Anon Public Key</label>
-          <input type="text" class="input-ctrl" id="sbKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
+          <label>Supabase Publishable / Anon Key</label>
+          <input type="text" class="input-ctrl" id="sbKeyInput" placeholder="sb_publishable_... ou eyJhbGciOi..." />
         </div>
       </div>
 
@@ -1012,7 +1012,7 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
       </div>
       <h1 style="font-size:1.45rem; margin-top:8px;" id="judgeHeaderName">Jurado</h1>
       <p style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">
-        Avalie os <strong>5 critérios</strong> de cada equipe e toque em <strong>🚀 Lançar Nota</strong> para computar em tempo real no placar.
+        Acesso direto sem login ou conta. Avalie os <strong>5 critérios</strong> de cada equipe e toque em <strong>🚀 Lançar Nota</strong> para computar em tempo real no placar.
       </p>
       <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <span class="status-pill status-wait" id="judgeProgressPill">0 de 3 equipes lançadas</span>
@@ -1126,9 +1126,10 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
       if (!state.sbKey && DEFAULT_SUPABASE_ANON_KEY) state.sbKey = DEFAULT_SUPABASE_ANON_KEY;
 
       const params = new URLSearchParams(window.location.search);
-      if (params.get("sala")) state.sala = params.get("sala");
-      if (params.get("u")) state.sbUrl = decodeURIComponent(params.get("u"));
-      if (params.get("k")) state.sbKey = decodeURIComponent(params.get("k"));
+      let urlChangedConfig = false;
+      if (params.get("sala")) { state.sala = params.get("sala"); urlChangedConfig = true; }
+      if (params.get("u")) { state.sbUrl = decodeURIComponent(params.get("u")); urlChangedConfig = true; }
+      if (params.get("k")) { state.sbKey = decodeURIComponent(params.get("k")); urlChangedConfig = true; }
 
       // Decode shared roster payload if present in judge link
       if (params.get("cfg")) {
@@ -1136,7 +1137,11 @@ alter publication supabase_realtime add table public.votos_parodia;</pre>
           const decoded = JSON.parse(decodeURIComponent(escape(atob(params.get("cfg")))));
           if (Array.isArray(decoded.j) && decoded.j.length) state.judges = decoded.j;
           if (Array.isArray(decoded.t) && decoded.t.length) state.teams = decoded.t;
+          urlChangedConfig = true;
         } catch (e) {}
+      }
+      if (urlChangedConfig) {
+        persistLocalState();
       }
     }
 
